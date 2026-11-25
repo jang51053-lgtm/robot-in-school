@@ -1,0 +1,23 @@
+name: 미션 판정 검사
+
+# 올릴 때마다 40개 미션의 예제 코드가 여전히 성공 판정을 받는지 확인합니다.
+# 브라우저가 필요 없는 검사라 1분 안에 끝납니다.
+on:
+  push:
+  pull_request:
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 판정 엔진 추출
+        run: node tests/extract.js
+      - name: 40개 미션 예제 코드 판정
+        run: python3 -I tests/grade.py

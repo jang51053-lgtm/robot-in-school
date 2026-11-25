@@ -1,0 +1,21 @@
+{
+  "name": "robot-in-school",
+  "version": "0.3.0",
+  "private": true,
+  "description": "로봇 인 스쿨 — 초등학생이 Python으로 학교 도우미 로봇을 움직이는 3D 코딩 교육 시뮬레이터",
+  "scripts": {
+    "test": "node tests/extract.js && python3 -I tests/grade.py",
+    "test:grade": "node tests/extract.js && python3 -I tests/grade.py",
+    "test:build": "node tests/build.js",
+    "test:flow": "node tests/build.js && node tests/flow.js",
+    "test:layout": "node tests/build.js && node tests/layout.js",
+    "test:chatter": "node tests/build.js && node tests/chatter.js",
+    "shots": "node tests/build.js && node tests/shoot.js",
+    "test:all": "npm test && npm run test:flow && npm run test:layout"
+  },
+  "devDependencies": {
+    "pyodide": "0.27.7",
+    "puppeteer": "^23.11.1",
+    "three": "0.128.0"
+  }
+}

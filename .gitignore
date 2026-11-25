@@ -1,0 +1,7 @@
+node_modules/
+tests/.run/
+tests/shots/
+tests/extracted/
+__pycache__/
+.DS_Store
+Thumbs.db
