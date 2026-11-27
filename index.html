@@ -15,6 +15,21 @@
   .sceneLegend span{display:inline-flex;align-items:center;gap:6px}
   .sceneLegend i{width:10px;height:10px;border:1px solid #77808b;border-radius:2px;background:var(--swatch)}
   .sceneLegend .goalSwatch{border:2px solid #57e8bd;border-radius:50%;background:none}
+
+  #ctrlToggle{position:absolute;top:12px;right:12px;z-index:3}
+  #ctrlPanel{position:absolute;left:12px;right:12px;bottom:46px;max-width:560px;margin:0 auto;background:#0f1b2eef;border:1px solid #2a3d5a;border-radius:14px;padding:10px 12px;z-index:3}
+  #ctrlPanel[hidden],#ctrlToggle[hidden]{display:none}
+  #ctrlPanel .ctrlHead{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;font-weight:700}
+  #ctrlPanel .ctrlHead small{color:var(--muted);font-weight:400;font-size:11px}
+  #ctrlPanel .ctrlRow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+  .ctrlSlot{flex:1 1 84px;min-height:46px;border-radius:10px;border:1px dashed #3b5272;background:#101d31;color:#8fa3bd;font-size:12px;cursor:not-allowed}
+  .ctrlSlot.on{border:1px solid #2bb3b1;background:#0f3a3d;color:#e6edf5;font-weight:700;cursor:pointer}
+  .ctrlSlot.pick.on{border-color:#d97a3a;background:#3a2414}
+  .ctrlSlot.on:active{transform:scale(.97)}
+  .ctrlSlot[disabled]{opacity:.7}
+  #ctrlStop{flex:0 0 74px;border-radius:10px;border:2px solid #a32d2d;background:#e24b4a;color:#fff;font-weight:700;cursor:pointer}
+  #ctrlMake{margin-top:8px;width:100%}
+  #ctrlNote{margin-top:6px;font-size:11px;color:var(--muted);line-height:1.5}
   .viewTools{max-width:calc(100% - 24px)}
   .panelTop,.sceneBottom{flex-wrap:wrap}
   .tools button:disabled{opacity:.54;cursor:default}
@@ -361,7 +376,7 @@
 <main class="layout" id="missionWorkspace" hidden><section class="panel scenePanel"><div class="panelTop"><div><strong>학교 실습 공간</strong><div class="sub" id="sceneHint">드래그로 회전 · 휠로 확대</div></div>
   <div class="sceneActions">
     <button class="mini" id="resetCamera" type="button">↗ 시점 초기화</button>
-  </div></div><div id="viewport"><div class="viewTools" id="mapTools" aria-label="맵 편집 도구" hidden><button class="mini active" data-tool="inspect">👆 보기</button><button class="mini" data-tool="wall">🧱 벽</button><button class="mini" data-tool="crate">📦 상자</button><button class="mini" data-tool="goal">🎯 목표</button><button class="mini" data-tool="erase">⌫ 삭제</button></div><div class="cameraFeed" id="labCamera" hidden><span>로봇 카메라</span></div><div class="robotSpeech" id="robotSpeech" role="status" hidden></div><div class="goalBurst" id="goalBurst" aria-hidden="true" hidden></div><div class="coords" id="coords">좌표: (0, 0) · 동쪽 →</div></div>
+  </div></div><div id="viewport"><div class="viewTools" id="mapTools" aria-label="맵 편집 도구" hidden><button class="mini active" data-tool="inspect">👆 보기</button><button class="mini" data-tool="wall">🧱 벽</button><button class="mini" data-tool="crate">📦 상자</button><button class="mini" data-tool="goal">🎯 목표</button><button class="mini" data-tool="erase">⌫ 삭제</button></div><button class="mini" id="ctrlToggle" type="button" hidden aria-expanded="false" aria-controls="ctrlPanel">조작판 열기</button><div id="ctrlPanel" role="group" aria-label="조작판" hidden><div class="ctrlHead">내 조작판 <small id="ctrlStatus">버튼이 아직 없어요</small></div><div class="ctrlRow"><button class="ctrlSlot" type="button" data-slot="앞" disabled>앞</button><button class="ctrlSlot" type="button" data-slot="왼쪽" disabled>왼쪽</button><button class="ctrlSlot" type="button" data-slot="오른쪽" disabled>오른쪽</button><button class="ctrlSlot pick" type="button" data-slot="집기" disabled>집기</button><button id="ctrlStop" type="button" aria-label="비상정지">정지</button></div><button class="secondary" id="ctrlMake" type="button">코드로 버튼 만들기</button><div id="ctrlNote">코드 편집기에 함수를 만들고 <span class="kbd">controller.bind("앞", 함수이름)</span>으로 연결해요. 연결한 버튼만 열려요.</div></div><div class="cameraFeed" id="labCamera" hidden><span>로봇 카메라</span></div><div class="robotSpeech" id="robotSpeech" role="status" hidden></div><div class="goalBurst" id="goalBurst" aria-hidden="true" hidden></div><div class="coords" id="coords">좌표: (0, 0) · 동쪽 →</div></div>
   <div class="sceneLegend" id="sceneLegend" aria-label="학교 맵 범례">
     <span><i data-legend="floor" style="--swatch:#8f8b80" aria-hidden="true"></i>바닥</span>
     <span><i data-legend="wall" style="--swatch:#bcb8ab" aria-hidden="true"></i>벽</span>
@@ -3403,6 +3418,100 @@ enterMission=function(index){
   chooserFromTitle=false;
   if(titleOpen)closeTitle();
   enterFromAnywhere(index);
+};
+
+
+// ------------------------------------------------------------- controller (prototype)
+// Buttons on the control panel run functions the student wrote. The student's
+// functions live in one persistent Python session so the robot keeps its place
+// between presses. Free lab only; mission grading is untouched.
+const ctrlHead=labBridge.split(/\n+spec=json\.loads\(SCHOOL_SPEC\)/)[0];
+const ctrlSession="import json\n_ctrl_bind={}\nclass _Controller:\n    def bind(self, name, fn):\n        if not callable(fn):\n            raise TypeError('bind의 두 번째 값에는 함수 이름을 넣어요. 괄호 ()는 붙이지 않아요.')\n        _ctrl_bind[str(name)] = fn\n_ctrl_robot = _LabRobot([], None)\n_ctrl_robot._frame(0)\ndef _ctrl_define(source):\n    scope = {'robot': _ctrl_robot, 'controller': _Controller(), '__builtins__': __builtins__}\n    exec(compile(source, '<student>', 'exec'), scope)\n    return json.dumps(sorted(_ctrl_bind.keys()), ensure_ascii=False)\ndef _ctrl_press(name):\n    start = len(_ctrl_robot.frames)\n    error = ''\n    try:\n        _ctrl_bind[name]()\n    except Exception as exc:\n        error = type(exc).__name__ + ': ' + str(exc)\n    frames = _ctrl_robot.frames[start:]\n    return json.dumps({'frames': frames, 'error': error}, ensure_ascii=False, default=list)\n";
+const ctrl={ready:false,busy:false,open:false,bound:new Set()};
+async function ctrlPython(){
+  const python=await getPy();
+  if(!ctrl.ready){python.runPython(ctrlHead+'\n'+ctrlSession);ctrl.ready=true;}
+  return python;
+}
+function ctrlRefresh(){
+  const visible=isFreeLab()&&!homeOpen;
+  $('ctrlToggle').hidden=!visible;
+  $('ctrlPanel').hidden=!(visible&&ctrl.open);
+  $('ctrlToggle').textContent=ctrl.open?'조작판 닫기':'조작판 열기';
+  $('ctrlToggle').setAttribute('aria-expanded',String(ctrl.open));
+  for(const slot of document.querySelectorAll('.ctrlSlot')){
+    const on=ctrl.bound.has(slot.dataset.slot);
+    slot.classList.toggle('on',on);
+    slot.disabled=!on;
+  }
+  $('ctrlStatus').textContent=ctrl.bound.size?ctrl.bound.size+'개 연결됨':'버튼이 아직 없어요';
+  $('ctrlNote').hidden=ctrl.bound.size>0;
+}
+function ctrlReset(){
+  ctrl.busy=false;
+  if(ctrl.ready){
+    ctrl.ready=false;
+    ctrl.bound.clear();
+  }
+  ctrlRefresh();
+}
+async function ctrlMake(){
+  if(running||ctrl.busy)return;
+  const source=$('code').value;
+  if(!source.trim()){log('코드 편집기에 버튼으로 만들 함수를 먼저 써 보세요.');return;}
+  try{
+    const python=await ctrlPython();
+    python.globals.set('SOURCE',source);
+    const names=JSON.parse(python.runPython('_ctrl_define(SOURCE)'));
+    ctrl.bound=new Set(names);
+    ctrlRefresh();
+    log(names.length?'✓ 조작판에 연결된 버튼: '+names.join(', '):'연결된 버튼이 없어요. controller.bind("앞", 함수이름) 으로 연결해 보세요.');
+    if(names.length)robotSay('버튼이 생겼어! 눌러 볼게.',{mood:'happy',hold:2000});
+  }catch(error){
+    log('✕ 버튼 만들기 실패: '+String(error).split('\n').filter(Boolean).slice(-1)[0]);
+  }
+}
+async function ctrlPress(name){
+  if(running||ctrl.busy||!ctrl.bound.has(name))return;
+  ctrl.busy=true;
+  const token=runToken;
+  let frames=[];
+  try{
+    const python=await ctrlPython();
+    python.globals.set('PRESS',name);
+    const result=JSON.parse(python.runPython('_ctrl_press(PRESS)'));
+    frames=result.frames;
+    for(const frame of frames){
+      if(runToken!==token)return;
+      await playLabFrame(frame,token);
+    }
+    if(result.error)log('✕ '+name+' 버튼: '+result.error);
+  }catch(error){
+    log('✕ 버튼 실행 실패: '+String(error).split('\n').filter(Boolean).slice(-1)[0]);
+  }finally{
+    if(runToken===token&&frames.length)renderLabFrame(frames[frames.length-1]);
+    ctrl.busy=false;
+  }
+}
+$('ctrlToggle').onclick=()=>{ctrl.open=!ctrl.open;ctrlRefresh();};
+$('ctrlMake').onclick=ctrlMake;
+$('ctrlStop').onclick=()=>{
+  // Emergency stop: cut the animation and show where the robot really is.
+  runToken++;
+  ctrl.busy=false;
+  if(ctrl.ready){
+    try{
+      const last=JSON.parse(py.runPython('json.dumps(_ctrl_robot.frames[-1],default=list)'));
+      renderLabFrame(last);
+    }catch(error){}
+  }
+  setRobotMood('surprised',1400);
+};
+for(const slot of document.querySelectorAll('.ctrlSlot'))slot.onclick=()=>ctrlPress(slot.dataset.slot);
+const resetMapBeforeController=resetMap;
+resetMap=function(){
+  resetMapBeforeController();
+  ctrlReset();
 };
 
 openTitle();
