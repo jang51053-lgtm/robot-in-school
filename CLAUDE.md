@@ -28,6 +28,7 @@
 | 모터 판정 | `const labBridge` | mm 단위 바퀴·센서·카메라·AI 시뮬레이션 + 판정 (Python 문자열) |
 | 공통 판정 | `const schoolGrading`, `_campus_grade` | `review` 조건을 검사 |
 | 캠퍼스 맵 | `buildCampusLayout`, `campusShell`, `campusFittings`, `campusWall` | 모터 미션의 방 8종 + 실험실 |
+| 바깥 건물 | `makeExterior`, `drawConnectedRooms`, `frameSchoolView` | 미션의 `campus.exterior`로 외벽·출입구·주변 방을 그림(13~40). 방은 배경이고 로봇은 `campus.size` 안에서만 다닌다. `exterior`가 없으면 `campusShell`·`campusFittings` |
 | 격자 방 | `buildSchoolScene`, `sceneStyles` | 1~12번 미션의 방과 팔레트 |
 | 로봇 모델 | `labRobot`, `labHead`, `labArms`, `labWheels` | 바퀴 2개·팔·집게·LED 얼굴 |
 | 로봇 연기 | `updateRobotMotion`, `setRobotMood`, `playGesture` | 가감속 기울임·호흡·깜빡임·표정·몸짓 |
