@@ -36,6 +36,8 @@
 | 실행 결과 | `reportRunLines`, `markLine`, `friendlyError` | 멈춘 줄 표시와 쉬운 오류 설명 |
 | 진도 저장 | `progressKey`, `checkpointKey`, `resumeIndex()` | localStorage |
 
+좌우 방향: `scene.scale.x=-1`로 3D 장면을 뒤집어야 시뮬레이터의 왼쪽·오른쪽이 화면과 맞는다. 장면 밖의 것(카메라 위치·시선, 화면 위 말풍선 좌표)은 x 부호를 직접 뒤집고, 글자가 있는 텍스처는 `mirrorText()`를 거친다.
+
 Python 브리지 문자열은 `\n`이 이스케이프된 상태로 들어 있다. 고칠 때는 실제 줄바꿈이 아니라 `\n`을 써야 하고, 고친 뒤 반드시 `npm test`.
 
 ## 테스트
