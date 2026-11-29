@@ -31,6 +31,7 @@
 | 격자 방 | `buildSchoolScene`, `sceneStyles` | 1~12번 미션의 방과 팔레트 |
 | 로봇 모델 | `labRobot`, `labHead`, `labArms`, `labWheels` | 바퀴 2개·팔·집게·LED 얼굴 |
 | 로봇 연기 | `updateRobotMotion`, `setRobotMood`, `playGesture` | 가감속 기울임·호흡·깜빡임·표정·몸짓 |
+| 조종 모드 | `pilotSession`, `pilot`, `#pilotBar` | 로봇 실험실과 모터 미션(13~40). `controller.bind`로 연결한 함수가 버튼. 카메라가 주 화면, 한 번 누름은 주행 1초까지. 실험실은 `labFrame` 기준으로 상태를 되돌리고, 미션은 출발선부터의 도전 기록을 `_school_grade`로 판정(`variants` 미션은 연습만, 부딪히면 초기화해야 성공) |
 | 로봇 말 | `robotSay`, `chatterLine`, `updateChatter` | 말풍선, 혼잣말(미션당 최대 3번, 끌 수 있음) |
 | 실행 결과 | `reportRunLines`, `markLine`, `friendlyError` | 멈춘 줄 표시와 쉬운 오류 설명 |
 | 진도 저장 | `progressKey`, `checkpointKey`, `resumeIndex()` | localStorage |

@@ -16,24 +16,28 @@
   .sceneLegend i{width:10px;height:10px;border:1px solid #77808b;border-radius:2px;background:var(--swatch)}
   .sceneLegend .goalSwatch{border:2px solid #57e8bd;border-radius:50%;background:none}
 
-  #ctrlToggle{position:absolute;top:12px;right:12px;z-index:3}
-  #ctrlPanel{position:fixed;left:16px;top:96px;width:340px;min-width:230px;max-width:calc(100vw - 16px);background:#0f1b2ef5;border:1px solid #3a5478;border-radius:14px;padding:0 12px 12px;z-index:60;box-shadow:0 12px 36px #000a,0 0 0 1px #0006;touch-action:none;user-select:none;-webkit-user-select:none}
-  #ctrlPanel.dragging{box-shadow:0 18px 48px #000c,0 0 0 2px #2bb3b1aa}
-  #ctrlPanel .ctrlGrip{position:absolute;right:2px;bottom:2px;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,#6f89ad 52% 58%,transparent 58% 70%,#6f89ad 70% 76%,transparent 76%);border-bottom-right-radius:12px}
-  #ctrlPanel .ctrlClose{margin-left:auto;width:28px;height:28px;border-radius:8px;border:1px solid #3b5272;background:#16263d;color:#c9d6e6;font-size:15px;line-height:1;cursor:pointer;padding:0}
-  #ctrlPanel[hidden],#ctrlToggle[hidden]{display:none}
-  #ctrlPanel .ctrlHead{display:flex;align-items:center;gap:8px;margin:0 -12px 10px;padding:9px 12px;font-size:13px;font-weight:700;cursor:grab;border-bottom:1px solid #2a3d5a;border-radius:13px 13px 0 0;background:#14253b}
-  #ctrlPanel.dragging .ctrlHead{cursor:grabbing}
-  #ctrlPanel .ctrlHead small{color:var(--muted);font-weight:400;font-size:11px}
-  #ctrlPanel .ctrlRow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
-  .ctrlSlot{flex:1 1 84px;min-height:46px;border-radius:10px;border:1px dashed #3b5272;background:#101d31;color:#8fa3bd;font-size:12px;cursor:not-allowed}
-  .ctrlSlot.on{border:1px solid #2bb3b1;background:#0f3a3d;color:#e6edf5;font-weight:700;cursor:pointer}
-  .ctrlSlot.pick.on{border-color:#d97a3a;background:#3a2414}
-  .ctrlSlot.on:active{transform:scale(.97)}
-  .ctrlSlot[disabled]{opacity:.7}
-  #ctrlStop{flex:0 0 74px;border-radius:10px;border:2px solid #a32d2d;background:#e24b4a;color:#fff;font-weight:700;cursor:pointer}
-  #ctrlMake{margin-top:8px;width:100%}
-  #ctrlNote{margin-top:6px;font-size:11px;color:var(--muted);line-height:1.5}
+  /* Pilot mode: the robot camera is the main picture, the 3D map becomes an inset. */
+  #viewport.pilot>canvas{position:absolute;right:8px;top:8px;width:30%;height:30%;z-index:2;border:1px solid #58738b;border-radius:9px}
+  #viewport.pilot .cameraFeed{inset:0;width:auto;border:0;border-radius:0}
+  #viewport.pilot .cameraFeed span{position:absolute;left:10px;top:10px;background:#101c2fcc;border-radius:7px;font-size:12px}
+  #viewport.pilot .cameraFeed canvas{width:100%!important;height:100%!important;aspect-ratio:auto;object-fit:contain}
+  #viewport.pilot .coords{z-index:2}
+  #viewport.pilot .robotSpeech,#viewport.pilot .goalBurst{display:none}
+  .scenePanel.pilot .sceneLegend,.scenePanel.pilot .sceneBottom{display:none}
+  .pilotBar{padding:10px 12px;border-top:1px solid var(--stroke);display:grid;gap:8px}
+  .pilotRow{display:flex;gap:6px;align-items:stretch}
+  .pilotKeys{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px}
+  .pilotKey,#pilotStop{min-height:56px;border-radius:10px;font:inherit;font-size:13px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+  .pilotKey{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;border:1px dashed #3b5272;background:#101d31;color:#8fa3bd;overflow-wrap:anywhere}
+  .pilotKey b{font-size:17px;line-height:1.1}
+  .pilotKey.on{border:1px solid #2bb3b1;background:#0f3a3d;color:#e6edf5;font-weight:700}
+  .pilotKey.down{transform:scale(.95);background:#16595c}
+  #pilotStop{flex:0 0 84px;border:2px solid #a32d2d;background:#e24b4a;color:#fff;font-weight:800;font-size:16px}
+  .pilotKey:focus-visible,#pilotStop:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+  .pilotFoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  #pilotNote{flex:1 1 180px;font-size:12px;color:#b9cee7;line-height:1.5}
+  @media(max-width:850px){.scenePanel.pilot{height:auto}.scenePanel.pilot #viewport{min-height:260px}}
+  @media(min-width:851px){.scenePanel.pilot #viewport{min-height:180px}}
   .viewTools{max-width:calc(100% - 24px)}
   .panelTop,.sceneBottom{flex-wrap:wrap}
   .tools button:disabled{opacity:.54;cursor:default}
@@ -309,7 +313,8 @@
         <div><dt>동작</dt><dd>회전 어깨·팔꿈치 · 양쪽 집게 · 회전 머리</dd></div>
         <div><dt>얼굴</dt><dd>LED 표정 · 전면 센서 · 장착형 카메라</dd></div>
         <div><dt>기본 센서</dt><dd>거리 · 접촉 · 방향 · 바퀴 회전량 · 배터리 · 바닥 색</dd></div>
-        <div><dt>추가 장착</dt><dd>카메라 · AI 분류기</dd></div>
+        <div><dt>조종 버튼</dt><dd><code>controller.bind('앞', 함수이름)</code> · 조종 모드에서 ‘코드로 버튼 만들기’</dd>
+      <dt>추가 장착</dt><dd>카메라 · AI 분류기</dd></div>
       </dl>
       <div class="paintOptions">
         <fieldset><legend>몸체</legend><div class="swatches">
@@ -379,13 +384,18 @@
 
 <main class="layout" id="missionWorkspace" hidden><section class="panel scenePanel"><div class="panelTop"><div><strong>학교 실습 공간</strong><div class="sub" id="sceneHint">드래그로 회전 · 휠로 확대</div></div>
   <div class="sceneActions">
+    <button class="mini" id="pilotToggle" type="button" hidden aria-pressed="false">조종 모드</button>
     <button class="mini" id="resetCamera" type="button">↗ 시점 초기화</button>
-  </div></div><div id="viewport"><div class="viewTools" id="mapTools" aria-label="맵 편집 도구" hidden><button class="mini active" data-tool="inspect">👆 보기</button><button class="mini" data-tool="wall">🧱 벽</button><button class="mini" data-tool="crate">📦 상자</button><button class="mini" data-tool="goal">🎯 목표</button><button class="mini" data-tool="erase">⌫ 삭제</button></div><button class="mini" id="ctrlToggle" type="button" hidden aria-expanded="false" aria-controls="ctrlPanel">조작판 열기</button><div id="ctrlPanel" role="group" aria-label="조작판" hidden><div class="ctrlHead" id="ctrlHead"><span aria-hidden="true">⠿</span>내 조작판 <small id="ctrlStatus">버튼이 아직 없어요</small><button class="ctrlClose" id="ctrlClose" type="button" aria-label="조작판 닫기">✕</button></div><div class="ctrlRow"><button class="ctrlSlot" type="button" data-slot="앞" disabled>앞</button><button class="ctrlSlot" type="button" data-slot="왼쪽" disabled>왼쪽</button><button class="ctrlSlot" type="button" data-slot="오른쪽" disabled>오른쪽</button><button class="ctrlSlot pick" type="button" data-slot="집기" disabled>집기</button><button id="ctrlStop" type="button" aria-label="비상정지">정지</button></div><button class="secondary" id="ctrlMake" type="button">코드로 버튼 만들기</button><div class="ctrlGrip" id="ctrlGrip" aria-hidden="true"></div><div id="ctrlNote">코드 편집기에 함수를 만들고 <span class="kbd">controller.bind("앞", 함수이름)</span>으로 연결해요. 연결한 버튼만 열려요.</div></div><div class="cameraFeed" id="labCamera" hidden><span>로봇 카메라</span></div><div class="robotSpeech" id="robotSpeech" role="status" hidden></div><div class="goalBurst" id="goalBurst" aria-hidden="true" hidden></div><div class="coords" id="coords">좌표: (0, 0) · 동쪽 →</div></div>
+  </div></div><div id="viewport"><div class="viewTools" id="mapTools" aria-label="맵 편집 도구" hidden><button class="mini active" data-tool="inspect">👆 보기</button><button class="mini" data-tool="wall">🧱 벽</button><button class="mini" data-tool="crate">📦 상자</button><button class="mini" data-tool="goal">🎯 목표</button><button class="mini" data-tool="erase">⌫ 삭제</button></div><div class="cameraFeed" id="labCamera" hidden><span>로봇 카메라</span></div><div class="robotSpeech" id="robotSpeech" role="status" hidden></div><div class="goalBurst" id="goalBurst" aria-hidden="true" hidden></div><div class="coords" id="coords">좌표: (0, 0) · 동쪽 →</div></div>
   <div class="sceneLegend" id="sceneLegend" aria-label="학교 맵 범례">
     <span><i data-legend="floor" style="--swatch:#8f8b80" aria-hidden="true"></i>바닥</span>
     <span><i data-legend="wall" style="--swatch:#bcb8ab" aria-hidden="true"></i>벽</span>
     <span><i data-legend="crate" style="--swatch:#d8762a" aria-hidden="true"></i>교구함</span>
     <span><i class="goalSwatch" aria-hidden="true"></i>목표 지점</span><span><i class="goalSwatch reachedSwatch" aria-hidden="true"></i>도착 완료</span>
+  </div>
+  <div class="pilotBar" id="pilotBar" role="group" aria-label="조종 버튼" hidden>
+    <div class="pilotRow"><div class="pilotKeys" id="pilotKeys"></div><button id="pilotStop" type="button">정지</button></div>
+    <div class="pilotFoot"><span id="pilotNote" role="status"></span><button class="mini" id="pilotMake" type="button">코드로 버튼 만들기</button><button class="mini" id="pilotReset" type="button">로봇 초기화</button></div>
   </div>
   <div class="sceneBottom"><div class="tools">
     <button class="secondary" id="resetRobot" type="button">로봇 초기화</button>
@@ -403,7 +413,7 @@
 
   <div class="labControls" id="labControls" hidden>
     <div class="labModules" role="group" aria-label="추가 모듈"><label><input id="cameraModule" type="checkbox"> 카메라</label><label><input id="aiModule" type="checkbox"> AI 분류기</label></div>
-    <label class="labExample" id="labExamplesLabel">실험 예제<select id="labExample"><option value="drive">모터 · 거리 센서</option><option value="arms">양팔 · 집게 · 머리</option><option value="rig">팔꿈치 · LED 표정</option><option value="cart">끌차 연결</option><option value="charge">충전 판단</option><option value="machine">기계 도킹</option><option value="camera">카메라</option><option value="ai">AI 학습 · 분류</option></select></label>
+    <label class="labExample" id="labExamplesLabel">실험 예제<select id="labExample"><option value="drive">모터 · 거리 센서</option><option value="pilot">조종 버튼 만들기</option><option value="arms">양팔 · 집게 · 머리</option><option value="rig">팔꿈치 · LED 표정</option><option value="cart">끌차 연결</option><option value="charge">충전 판단</option><option value="machine">기계 도킹</option><option value="camera">카메라</option><option value="ai">AI 학습 · 분류</option></select></label>
     <div class="labTelemetry" id="labTelemetry" aria-label="센서 값"></div>
     <details class="labReference"><summary>Python 명령 보기</summary><dl>
       <dt>주행</dt><dd><code>drive(왼쪽, 오른쪽, ms)</code> · <code>move(mm)</code> · <code>turn(도)</code> · <code>stop()</code></dd>
@@ -945,6 +955,20 @@ for _ in range(12):
 robot.stop()
 print("거리(mm):", robot.sensor.distance())
 print("바퀴 회전(도):", robot.sensor.wheels())`,
+  pilot:`# 함수를 만들고 버튼에 연결해요.
+def go():
+    robot.drive(240, 240, 400)
+
+def left():
+    robot.turn(-15)
+
+def right():
+    robot.turn(15)
+
+controller.bind("앞", go)
+controller.bind("왼쪽", left)
+controller.bind("오른쪽", right)
+# 뒤, 집기 버튼은 직접 만들어 보세요.`,
   arms:`robot.head(-35)
 robot.arm('right', 60)
 robot.arm('left', -35)
@@ -1483,6 +1507,9 @@ function renderLabCamera(){
       return;
     }
   }
+  const feed=$('labCamera');
+  const wide=view.classList.contains('pilot')?Math.min(960,Math.round(feed.clientWidth*Math.min(devicePixelRatio,1.5))):240;
+  if(wide&&cameraRenderer.domElement.width!==wide)cameraRenderer.setSize(wide,Math.round(wide/1.6),false);
   cameraAnchor.getWorldPosition(labCamera.position);
   labCamera.rotation.y=Math.PI+labRobot.rotation.y+labHead.rotation.y;
   labCamera.rotation.x=-.32;
@@ -3425,134 +3452,515 @@ enterMission=function(index){
 };
 
 
-// ------------------------------------------------------------- controller (prototype)
-// Buttons on the control panel run functions the student wrote. The student's
-// functions live in one persistent Python session so the robot keeps its place
-// between presses. Free lab only; mission grading is untouched.
-const ctrlHead=labBridge.split(/\n+spec=json\.loads\(SCHOOL_SPEC\)/)[0];
-const ctrlSession="import json\n_ctrl_bind={}\nclass _Controller:\n    def bind(self, name, fn):\n        if not callable(fn):\n            raise TypeError('bind의 두 번째 값에는 함수 이름을 넣어요. 괄호 ()는 붙이지 않아요.')\n        _ctrl_bind[str(name)] = fn\n_ctrl_robot = _LabRobot([], None)\n_ctrl_robot._frame(0)\ndef _ctrl_define(source):\n    scope = {'robot': _ctrl_robot, 'controller': _Controller(), '__builtins__': __builtins__}\n    exec(compile(source, '<student>', 'exec'), scope)\n    return json.dumps(sorted(_ctrl_bind.keys()), ensure_ascii=False)\ndef _ctrl_press(name):\n    start = len(_ctrl_robot.frames)\n    error = ''\n    try:\n        _ctrl_bind[name]()\n    except Exception as exc:\n        error = type(exc).__name__ + ': ' + str(exc)\n    frames = _ctrl_robot.frames[start:]\n    return json.dumps({'frames': frames, 'error': error}, ensure_ascii=False, default=list)\n";
-const ctrl={ready:false,busy:false,open:false,bound:new Set()};
-async function ctrlPython(){
-  const python=await getPy();
-  if(!ctrl.ready){python.runPython(ctrlHead+'\n'+ctrlSession);ctrl.ready=true;}
-  return python;
-}
-function ctrlRefresh(){
-  const visible=isFreeLab()&&!homeOpen;
-  $('ctrlToggle').hidden=!visible;
-  $('ctrlPanel').hidden=!(visible&&ctrl.open);
-  $('ctrlToggle').textContent=ctrl.open?'조작판 닫기':'조작판 열기';
-  $('ctrlToggle').setAttribute('aria-expanded',String(ctrl.open));
-  for(const slot of document.querySelectorAll('.ctrlSlot')){
-    const on=ctrl.bound.has(slot.dataset.slot);
-    slot.classList.toggle('on',on);
-    slot.disabled=!on;
-  }
-  $('ctrlStatus').textContent=ctrl.bound.size?ctrl.bound.size+'개 연결됨':'버튼이 아직 없어요';
-  $('ctrlNote').hidden=ctrl.bound.size>0;
-}
-function ctrlReset(){
-  ctrl.busy=false;
-  if(ctrl.ready){
-    ctrl.ready=false;
-    ctrl.bound.clear();
-  }
-  ctrlRefresh();
-}
-async function ctrlMake(){
-  if(running||ctrl.busy)return;
-  const source=$('code').value;
-  if(!source.trim()){log('코드 편집기에 버튼으로 만들 함수를 먼저 써 보세요.');return;}
-  try{
-    const python=await ctrlPython();
-    python.globals.set('SOURCE',source);
-    const names=JSON.parse(python.runPython('_ctrl_define(SOURCE)'));
-    ctrl.bound=new Set(names);
-    ctrlRefresh();
-    log(names.length?'✓ 조작판에 연결된 버튼: '+names.join(', '):'연결된 버튼이 없어요. controller.bind("앞", 함수이름) 으로 연결해 보세요.');
-    if(names.length)robotSay('버튼이 생겼어! 눌러 볼게.',{mood:'happy',hold:2000});
-  }catch(error){
-    log('✕ 버튼 만들기 실패: '+String(error).split('\n').filter(Boolean).slice(-1)[0]);
-  }
-}
-async function ctrlPress(name){
-  if(running||ctrl.busy||!ctrl.bound.has(name))return;
-  ctrl.busy=true;
-  const token=runToken;
-  let frames=[];
-  try{
-    const python=await ctrlPython();
-    python.globals.set('PRESS',name);
-    const result=JSON.parse(python.runPython('_ctrl_press(PRESS)'));
-    frames=result.frames;
-    for(const frame of frames){
-      if(runToken!==token)return;
-      await playLabFrame(frame,token);
-    }
-    if(result.error)log('✕ '+name+' 버튼: '+result.error);
-  }catch(error){
-    log('✕ 버튼 실행 실패: '+String(error).split('\n').filter(Boolean).slice(-1)[0]);
-  }finally{
-    if(runToken===token&&frames.length)renderLabFrame(frames[frames.length-1]);
-    ctrl.busy=false;
-  }
-}
-$('ctrlToggle').onclick=()=>{ctrl.open=!ctrl.open;ctrlRefresh();};
-$('ctrlMake').onclick=ctrlMake;
-$('ctrlStop').onclick=()=>{
-  // Emergency stop: cut the animation and show where the robot really is.
-  runToken++;
-  ctrl.busy=false;
-  if(ctrl.ready){
-    try{
-      const last=JSON.parse(py.runPython('json.dumps(_ctrl_robot.frames[-1],default=list)'));
-      renderLabFrame(last);
-    }catch(error){}
-  }
-  setRobotMood('surprised',1400);
-};
-for(const slot of document.querySelectorAll('.ctrlSlot'))slot.onclick=()=>ctrlPress(slot.dataset.slot);
+// ------------------------------------------------------------------ pilot mode
+// Buttons run functions the student wrote. The robot on screen (labFrame) is the
+// truth. In the free lab Python is rewound to it before every press. In a motor
+// mission Python keeps one attempt from the start line (pedestrians, command log)
+// and a press stopped halfway is replayed up to the frame that was shown. The
+// grading code itself is the same one the run button uses.
+const pilotHead=labBridge.split(/\n+spec=json\.loads\(SCHOOL_SPEC\)/)[0];
+const pilotSession=String.raw`
+import contextlib, io, json, sys
+from copy import deepcopy
 
-// Floating, draggable, resizable controller window.
-(function(){
-  const panel=$('ctrlPanel'),head=$('ctrlHead'),grip=$('ctrlGrip');
-  document.body.appendChild(panel);
-  const KEY='robotCtrlPanelRect';
-  const clamp=()=>{
-    const w=panel.offsetWidth,h=panel.offsetHeight;
-    let x=parseFloat(panel.style.left)||16,y=parseFloat(panel.style.top)||96;
-    x=Math.min(Math.max(8,x),Math.max(8,innerWidth-w-8));
-    y=Math.min(Math.max(8,y),Math.max(8,innerHeight-Math.min(h,innerHeight-16)-8));
-    panel.style.left=x+'px';panel.style.top=y+'px';
-  };
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({x:parseFloat(panel.style.left),y:parseFloat(panel.style.top),w:panel.offsetWidth}));}catch(e){}};
-  try{
-    const r=JSON.parse(localStorage.getItem(KEY)||'null');
-    if(r){panel.style.left=r.x+'px';panel.style.top=r.y+'px';if(r.w)panel.style.width=r.w+'px';}
-  }catch(e){}
-  function drag(handle,onMove){
-    handle.addEventListener('pointerdown',e=>{
-      if(e.target.closest('#ctrlClose')||e.button>0)return;
-      e.preventDefault();
-      handle.setPointerCapture(e.pointerId);
-      panel.classList.add('dragging');
-      const sx=e.clientX,sy=e.clientY,x0=parseFloat(panel.style.left)||panel.offsetLeft,y0=parseFloat(panel.style.top)||panel.offsetTop,w0=panel.offsetWidth;
-      const move=ev=>onMove(ev.clientX-sx,ev.clientY-sy,{x0,y0,w0});
-      const up=()=>{handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',up);handle.removeEventListener('pointercancel',up);panel.classList.remove('dragging');clamp();save();};
-      handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',up);handle.addEventListener('pointercancel',up);
-    });
+# One press drives for this long at most (ms).
+_PILOT_CAP = 1000
+
+class _PilotLimit(BaseException):
+    pass
+
+class _PilotStop(BaseException):
+    pass
+
+class _PilotRobot(_LabRobot):
+    clipped = False
+    budget = None
+    def _frame(self, duration=100):
+        # A mission attempt spans many presses, so the per-run frame limit applies per frame batch.
+        kept, self.frames = self.frames, []
+        try:
+            super()._frame(duration)
+            kept.extend(self.frames)
+        finally:
+            self.frames = kept
+        if len(kept) > 3000:
+            raise RuntimeError('조종 기록이 너무 길어요. 로봇 초기화를 눌러 다시 시작해요.')
+        if self.budget is not None:
+            self.budget -= 1
+            if self.budget <= 0:
+                raise _PilotStop()
+    def _rolling(self, left, right, duration):
+        if duration > _PILOT_CAP:
+            self.clipped = True
+            duration = _PILOT_CAP
+        return super()._rolling(left, right, duration)
+
+_pilot_robot = _PilotRobot([])
+_pilot_bind = {}
+
+def _pilot_restore(shown, modules):
+    r = _pilot_robot
+    f = json.loads(shown)
+    r._modules = set(json.loads(modules))
+    r.x, r.y, r.heading = f['x'], f['y'], f['heading'] % 360
+    r.head_angle = f['head']
+    r.arms = dict(f['arms'])
+    r.elbows = dict(f['elbows'])
+    r.face_expression = f['face']
+    r.grips = dict(f['grips'])
+    r.held = dict(f['held'])
+    r.boxes = [list(box) if box else None for box in f['boxes']]
+    r.cart = list(f['cart']) if f['cart'] else None
+    r.connected = f['connected']
+    r.docked = f['docked']
+    r.machine_on = f['machine']
+    r.battery = f['readings']['battery']
+    r.wheels = [float(v) for v in f['readings']['wheels']]
+    r.touched = f['readings']['touch']
+    r.speeds = [0.0, 0.0]
+    r.frames = []
+    r.clipped = False
+
+def _pilot_guard(work, executed=None):
+    steps = [0]
+    def trace(frame, event, arg):
+        if frame.f_code.co_filename != '<student>':
+            return None
+        if event == 'line':
+            if executed is not None:
+                executed.add(frame.f_lineno)
+            steps[0] += 1
+            if steps[0] > 3000:
+                raise _PilotLimit()
+        return trace
+    out = io.StringIO()
+    error, line = '', 0
+    try:
+        with contextlib.redirect_stdout(out):
+            sys.settrace(trace)
+            try:
+                work()
+            finally:
+                sys.settrace(None)
+    except _PilotStop:
+        pass
+    except _PilotLimit as exc:
+        error = 'RuntimeError: 반복이 끝나지 않아요. 반복문이 끝나는 조건을 확인해요.'
+    except SyntaxError as exc:
+        error, line = type(exc).__name__ + ': ' + str(exc.msg), exc.lineno or 0
+    except Exception as exc:
+        error = type(exc).__name__ + ': ' + str(exc)
+        trail = exc.__traceback__
+        while trail:
+            if trail.tb_frame.f_code.co_filename == '<student>':
+                line = trail.tb_lineno
+            trail = trail.tb_next
+    return {'output': out.getvalue()[:2000], 'error': error, 'line': line}
+
+class _Controller:
+    def __init__(self, binds):
+        self._binds = binds
+    def bind(self, name, fn):
+        if not callable(fn):
+            raise TypeError('bind의 두 번째 값에는 함수 이름을 넣어요. 괄호 ()는 붙이지 않아요.')
+        name = str(name).strip()
+        if not 0 < len(name) <= 6:
+            raise ValueError('버튼 이름은 1~6글자로 지어요.')
+        self._binds[name] = fn
+
+def _pilot_define(source, shown, modules):
+    _pilot_restore(shown, modules)
+    binds = {}
+    scope = {'robot': _pilot_robot, 'controller': _Controller(binds), '__builtins__': __builtins__}
+    result = _pilot_guard(lambda: exec(compile(source, '<student>', 'exec'), scope))
+    # Making buttons must not move the robot.
+    _pilot_restore(shown, modules)
+    if not result['error']:
+        _pilot_bind.clear()
+        _pilot_bind.update(binds)
+    result['names'] = list(_pilot_bind)
+    return json.dumps(result, ensure_ascii=False)
+
+def _pilot_press(name, shown, modules):
+    _pilot_restore(shown, modules)
+    result = _pilot_guard(lambda: _pilot_bind[name]())
+    result['frames'] = _pilot_robot.frames
+    result['clipped'] = _pilot_robot.clipped
+    return json.dumps(result, ensure_ascii=False, default=list)
+
+# ---- motor missions: one attempt from the start line, judged after every press
+_attempt = {'events': []}
+
+def _mission_begin():
+    spec = _attempt['spec']
+    r = _pilot_robot
+    r.__init__(_attempt['modules'], deepcopy(spec['startState']))
+    r.budget = None
+    r.clipped = False
+    r._frame(0)
+    _attempt['events'].clear()
+    _attempt.update(output='', executed=set(_attempt['base']), snapshot=None)
+
+def _mission_define(source, spec, modules):
+    _attempt.update(spec=json.loads(spec), modules=json.loads(modules), source=source, base=set())
+    _pilot_bind.clear()
+    _mission_begin()
+    binds = {}
+    robot = _SchoolApi(_pilot_robot, _attempt['spec'], _attempt['events'])
+    scope = {'robot': robot, 'controller': _Controller(binds), '__builtins__': __builtins__}
+    executed = set()
+    result = _pilot_guard(lambda: exec(compile(source, '<student>', 'exec'), scope), executed)
+    # The attempt starts from the start line: making buttons does not count as driving.
+    _attempt['base'] = executed
+    _mission_begin()
+    if not result['error']:
+        _pilot_bind.update(binds)
+    result['names'] = list(_pilot_bind)
+    result['practice'] = bool(_attempt['spec'].get('variants'))
+    return json.dumps(result, ensure_ascii=False)
+
+def _mission_verdict(result):
+    spec, r = _attempt['spec'], _pilot_robot
+    result['practice'] = bool(spec.get('variants'))
+    result['bumped'] = any(frame['readings']['touch'] for frame in r.frames)
+    result['unsafe'] = bool(r.campus and r.campus.unsafe)
+    passed = False
+    # Missions with changing layouts have to be solved by code that decides for itself.
+    if not result['error'] and not result['practice']:
+        try:
+            passed = bool(_school_grade(spec, r, {}, _attempt['source'], _attempt['output'],
+                                        _attempt['events'], _attempt['executed'], ''))
+        except Exception:
+            passed = False
+    result['passed'] = passed
+    result['clipped'] = r.clipped
+
+def _mission_run(name):
+    r = _pilot_robot
+    r.clipped = False
+    result = _pilot_guard(lambda: _pilot_bind[name](), _attempt['executed'])
+    _attempt['output'] += result['output']
+    return result
+
+def _mission_press(name):
+    r = _pilot_robot
+    start = len(r.frames)
+    kept = {key: value for key, value in r.__dict__.items() if key != 'frames'}
+    _attempt['snapshot'] = (name, start, deepcopy(kept, {id(r): r}), len(_attempt['events']),
+                            set(_attempt['executed']), _attempt['output'])
+    result = _mission_run(name)
+    _mission_verdict(result)
+    result['frames'] = r.frames[start:]
+    return json.dumps(result, ensure_ascii=False, default=list)
+
+def _mission_cut(count):
+    # Rewind the last press, then replay only the part that was shown on screen.
+    r = _pilot_robot
+    name, start, state, events, executed, output = _attempt['snapshot']
+    frames = r.frames[:start]
+    r.__dict__.clear()
+    r.__dict__.update(deepcopy(state, {id(r): r}))
+    r.frames = frames
+    del _attempt['events'][events:]
+    _attempt.update(executed=set(executed), output=output)
+    result = {'output': '', 'error': '', 'line': 0}
+    if count > 0:
+        r.budget = count
+        try:
+            result = _mission_run(name)
+        finally:
+            r.budget = None
+    _mission_verdict(result)
+    result['frame'] = r.frames[-1]
+    return json.dumps(result, ensure_ascii=False, default=list)
+`;
+const pilotBase=['왼쪽','앞','뒤','오른쪽','집기'];
+const pilotIcons={'왼쪽':'↺','앞':'↑','뒤':'↓','오른쪽':'↻','집기':'✊'};
+const pilotArrows={ArrowUp:'앞',ArrowDown:'뒤',ArrowLeft:'왼쪽',ArrowRight:'오른쪽'};
+const pilotHelp='함수를 만들고 controller.bind("앞", 함수이름)으로 연결한 뒤 ‘코드로 버튼 만들기’를 눌러요.';
+const pilotReady='짧게 누르면 한 번, 길게 누르면 계속 움직여요.';
+const pilotPractice='이 미션은 상황이 바뀌어도 성공해야 해요. 조종은 연습이고, 판정은 ‘실험 실행’ 코드로 해요.';
+const pilot={on:false,free:false,mission:null,names:[],scope:null,seq:0,busy:false,making:false,held:null,repeating:false,cameraWas:false,
+  restart:false,passed:false,practice:false,playing:null};
+
+function pilotNote(text){$('pilotNote').textContent=text;}
+const pilotModules=()=>JSON.stringify(['camera','ai'].filter(name=>$(name+'Module').checked));
+async function pilotPython(){
+  const python=await getPy();
+  if(!pilot.scope){
+    const scope=python.globals.get('dict')();
+    python.runPython(pilotHead+'\n'+pilotSession,{globals:scope});
+    pilot.scope=scope;
   }
-  drag(head,(dx,dy,o)=>{panel.style.left=o.x0+dx+'px';panel.style.top=o.y0+dy+'px';clamp();});
-  drag(grip,(dx,dy,o)=>{panel.style.width=Math.min(Math.max(230,o.w0+dx),Math.min(560,innerWidth-16))+'px';clamp();});
-  $('ctrlClose').onclick=()=>{ctrl.open=false;ctrlRefresh();};
-  addEventListener('resize',()=>{if(!panel.hidden)clamp();});
-  const open=ctrlRefresh;
-  ctrlRefresh=function(){open();if(!panel.hidden)clamp();};
-})();
-const resetMapBeforeController=resetMap;
+}
+function pilotRun(fn,...args){
+  const call=pilot.scope.get(fn);
+  try{
+    const result=call(...args);
+    return result===undefined?null:JSON.parse(result);
+  }finally{call.destroy();}
+}
+const pilotIdle=()=>pilot.practice?pilotPractice:pilotReady;
+// Reports a mission press. False means holding the button must not repeat it.
+function pilotJudge(result){
+  if(result.passed){
+    if(!pilot.passed){
+      pilot.passed=true;
+      stepSet(4);
+      finishSchoolResult(true,'');
+    }
+    pilotNote('미션 성공!');
+    return false;
+  }
+  if(result.unsafe||result.bumped){
+    pilotNote((result.bumped?'부딪혔어요.':'학생과 너무 가까웠어요.')+(pilot.practice?'':' 성공하려면 로봇 초기화로 다시 시작해요.'));
+    return false;
+  }
+  return !result.error;
+}
+function pilotKeys(){
+  const names=[...pilotBase,...pilot.names.filter(name=>!pilotBase.includes(name)).slice(0,5)];
+  $('pilotKeys').replaceChildren(...names.map(name=>{
+    const key=document.createElement('button'),icon=document.createElement('b'),label=document.createElement('span');
+    const bound=pilot.names.includes(name);
+    key.type='button';
+    key.className=bound?'pilotKey on':'pilotKey';
+    key.dataset.name=name;
+    key.setAttribute('aria-label',bound?name:name+' (아직 연결 안 됨)');
+    icon.setAttribute('aria-hidden','true');
+    icon.textContent=bound?pilotIcons[name]||'★':'🔒';
+    label.textContent=name;
+    key.append(icon,label);
+    key.addEventListener('pointerdown',event=>{
+      if(event.button>0)return;
+      event.preventDefault();
+      try{key.setPointerCapture(event.pointerId);}catch{}
+      pilotStart(name);
+    });
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])key.addEventListener(type,()=>pilotRelease(name));
+    key.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();if(!event.repeat)pilotStart(name);}});
+    key.addEventListener('keyup',event=>{if(event.key==='Enter')pilotRelease(name);});
+    key.addEventListener('contextmenu',event=>event.preventDefault());
+    return key;
+  }));
+}
+function pilotMark(name){
+  for(const key of $('pilotKeys').children)key.classList.toggle('down',key.dataset.name===name);
+}
+function pilotReport(result){
+  if(result.output)log(result.output.trimEnd());
+  if(!result.error)return;
+  if(result.line){markLine(result.line,'err');log(`✕ ${result.line}번째 줄에서 멈췄어요.`);}
+  log('✕ '+(friendlyError(result.error)||result.error));
+}
+async function pilotMake(){
+  if(running||pilot.busy||pilot.making){pilotNote('로봇이 멈춘 다음에 눌러요.');return;}
+  const source=$('code').value;
+  if(!source.trim()){pilotNote(pilotHelp);return;}
+  pilot.making=true;
+  pilotNote('버튼을 만드는 중이에요.');
+  const place=mission;
+  try{
+    markLine(null);
+    await pilotPython();
+    if(mission!==place||homeOpen)return;
+    let result;
+    if(isFreeLab())result=pilotRun('_pilot_define',source,JSON.stringify(labFrame),pilotModules());
+    else{
+      // New buttons mean a new attempt from the start line.
+      resetMap();
+      result=pilotRun('_mission_define',source,JSON.stringify(schoolMission()),pilotModules());
+      pilot.restart=pilot.passed=false;
+    }
+    pilot.practice=Boolean(result.practice);
+    pilot.names=result.names;
+    pilotKeys();
+    pilotReport(result);
+    if(result.error)pilotNote('코드를 고친 뒤 다시 눌러요. 실행 콘솔을 확인해요.');
+    else if(!result.names.length)pilotNote(pilotHelp);
+    else{
+      log('✓ 연결된 버튼: '+result.names.join(', '));
+      pilotNote(pilotIdle());
+    }
+  }catch(error){
+    log('✕ 버튼 만들기 실패: '+error);
+    pilotNote('버튼을 만들지 못했어요. 다시 눌러 보세요.');
+  }finally{pilot.making=false;}
+}
+// Plays one run of the bound function. True means holding the button may repeat it.
+async function pilotStep(name,id){
+  const free=isFreeLab();
+  await pilotPython();
+  if(pilot.seq!==id)return false;
+  const token=runToken;
+  const live=()=>pilot.seq===id&&runToken===token;
+  // No await between running Python and showing it, so a stop always knows what to rewind.
+  let result;
+  if(free)result=pilotRun('_pilot_press',name,JSON.stringify(labFrame),pilotModules());
+  else{
+    if(pilot.restart){pilotRun('_mission_begin');pilot.restart=pilot.passed=false;}
+    result=pilotRun('_mission_press',name);
+    pilot.playing={total:result.frames.length,shown:0};
+  }
+  for(const frame of result.frames){
+    await playLabFrame(frame,token);
+    if(!live())return false;
+    if(pilot.playing)pilot.playing.shown++;
+  }
+  pilot.playing=null;
+  pilotReport(result);
+  const last=result.frames[result.frames.length-1];
+  if(last)renderLabFrame(last);
+  if(result.error){pilotNote('함수에서 멈췄어요. 실행 콘솔을 확인해요.');return false;}
+  if(result.clipped)pilotNote('버튼 한 번에 1초까지만 움직여요.');
+  if(!free&&!pilotJudge(result))return false;
+  if(!last)return false;
+  if(free&&last.readings.touch){pilotNote('앞이 막혀서 멈췄어요.');return false;}
+  return true;
+}
+async function pilotStart(name){
+  if(!pilot.names.includes(name)){pilotNote('아직 잠긴 버튼이에요. 함수를 만들어 연결하면 열려요.');return;}
+  if(running||pilot.making){pilotNote('로봇이 멈춘 다음에 눌러요.');return;}
+  if(pilot.busy)return;
+  const id=++pilot.seq,started=performance.now();
+  pilot.busy=true;
+  pilot.held=name;
+  pilot.repeating=false;
+  pilotMark(name);
+  const doing=`‘${name}’ 함수를 실행해요.`;
+  pilotNote(doing);
+  try{
+    while(await pilotStep(name,id)){
+      const wait=350-(performance.now()-started);
+      if(wait>0)await sleep(wait);
+      if(pilot.seq!==id||pilot.held!==name)break;
+      pilot.repeating=true;
+    }
+  }catch(error){
+    log('✕ 버튼 실행 실패: '+error);
+  }finally{
+    if(pilot.seq===id){
+      pilot.busy=false;pilot.held=null;pilotMark(null);
+      if($('pilotNote').textContent===doing)pilotNote(pilotIdle());
+    }
+  }
+}
+// Stops where the robot is right now.
+function pilotHalt(note){
+  if(running)$('stop').onclick();
+  let cut=null;
+  if(pilot.busy){
+    pilot.seq++;
+    runToken++;
+    pilot.busy=false;
+    const playing=pilot.playing;
+    pilot.playing=null;
+    if(playing&&playing.shown<playing.total){
+      cut=pilotRun('_mission_cut',playing.shown);
+      renderLabFrame(cut.frame);
+    }else renderLabFrame(labFrame);
+  }
+  pilot.held=null;
+  pilotMark(null);
+  if(note)pilotNote(note);
+  if(cut){pilotReport(cut);pilotJudge(cut);}
+}
+function pilotRelease(name){
+  if(pilot.held!==name)return;
+  pilot.held=null;
+  pilotMark(null);
+  // A tap finishes its one step; letting go of a held button stops at once.
+  if(pilot.repeating)pilotHalt('손을 떼서 멈췄어요.');
+}
+function pilotView(on){
+  pilot.on=on;
+  view.classList.toggle('pilot',on);
+  view.closest('.scenePanel')?.classList.toggle('pilot',on);
+  $('pilotBar').hidden=!on;
+  $('pilotToggle').setAttribute('aria-pressed',String(on));
+  $('pilotToggle').textContent=on?'지도 크게 보기':'조종 모드';
+  labCameraDirty=true;
+}
+function pilotCamera(checked){
+  const box=$('cameraModule');
+  if(box.checked===checked)return;
+  box.checked=checked;
+  box.dispatchEvent(new Event('change'));
+}
+function pilotEnter(){
+  if(pilot.on||!isLab()||homeOpen)return;
+  pilot.free=isFreeLab();
+  pilot.cameraWas=$('cameraModule').checked;
+  pilotView(true);
+  // The lab mounts the camera module; missions only show the view and keep their command list.
+  if(pilot.free)pilotCamera(true);
+  $('labCamera').hidden=false;
+  pilot.practice=!pilot.free&&Boolean(schoolMission()?.variants?.length);
+  pilotKeys();
+  pilotNote(pilot.names.length?pilotIdle():pilot.practice?pilotPractice:pilotHelp);
+}
+function pilotExit(){
+  if(!pilot.on)return;
+  if(pilot.busy)pilotHalt();
+  pilotView(false);
+  if(!pilot.free)$('labCamera').hidden=!$('cameraModule').checked;
+  else if(isFreeLab())pilotCamera(pilot.cameraWas);
+  else freeModules.camera=pilot.cameraWas;
+}
+function pilotRefresh(){
+  const visible=isLab()&&!homeOpen;
+  $('pilotToggle').hidden=!visible;
+  // Buttons belong to the place they were made in.
+  if(pilot.mission!==mission){
+    pilotExit();
+    pilot.mission=mission;
+    pilot.names=[];
+    pilot.practice=pilot.passed=false;
+  }
+  if(!visible)pilotExit();
+}
+$('pilotToggle').onclick=()=>{if(pilot.on)pilotExit();else pilotEnter();};
+$('pilotMake').onclick=pilotMake;
+$('pilotStop').onclick=()=>{pilotHalt('그 자리에서 멈췄어요.');setRobotMood('surprised',1400);};
+$('pilotReset').onclick=()=>$('resetRobot').onclick();
+$('cameraModule').addEventListener('change',()=>{if(pilot.on&&pilot.free&&!$('cameraModule').checked){pilot.cameraWas=false;pilotExit();}});
+addEventListener('resize',()=>{labCameraDirty=true;});
+addEventListener('blur',()=>{if(pilot.held)pilotRelease(pilot.held);});
+const pilotTyping=target=>target instanceof Element&&Boolean(target.closest('textarea,input,select,[contenteditable]'));
+addEventListener('keydown',event=>{
+  if(!pilot.on||$('missionWorkspace').hidden||pilotTyping(event.target)||event.ctrlKey||event.metaKey||event.altKey)return;
+  const name=pilotArrows[event.key];
+  if(name){event.preventDefault();if(!event.repeat)pilotStart(name);}
+  else if(event.key===' '||event.key==='Escape'){event.preventDefault();pilotHalt('그 자리에서 멈췄어요.');}
+});
+addEventListener('keyup',event=>{if(pilotArrows[event.key])pilotRelease(pilotArrows[event.key]);});
+// The normal run button does not know controller.bind, so it makes buttons instead.
+const uploadBeforePilot=$('upload').onclick;
+$('upload').onclick=event=>{
+  if(isLab()&&/\bcontroller\s*\.\s*bind\s*\(/.test($('code').value)){pilotEnter();return pilotMake();}
+  return uploadBeforePilot.call($('upload'),event);
+};
+const stopBeforePilot=$('stop').onclick;
+$('stop').onclick=event=>{
+  if(pilot.busy&&!running)pilotHalt('그 자리에서 멈췄어요.');
+  else stopBeforePilot.call($('stop'),event);
+};
+const resetMapBeforePilot=resetMap;
 resetMap=function(){
-  resetMapBeforeController();
-  ctrlReset();
+  pilot.seq++;
+  pilot.busy=false;
+  pilot.held=null;
+  pilotMark(null);
+  pilot.playing=null;
+  pilot.restart=true;
+  resetMapBeforePilot();
+  pilotRefresh();
+};
+const openHomeBeforePilot=openHome;
+openHome=function(){
+  pilotExit();
+  openHomeBeforePilot();
+  pilotRefresh();
 };
 
 openTitle();
