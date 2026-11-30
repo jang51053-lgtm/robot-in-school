@@ -33,6 +33,7 @@
 | 로봇 모델 | `labRobot`, `labHead`, `labArms`, `labWheels` | 바퀴 2개·팔·집게·LED 얼굴 |
 | 로봇 연기 | `updateRobotMotion`, `setRobotMood`, `playGesture` | 가감속 기울임·호흡·깜빡임·표정·몸짓 |
 | 조종 모드 | `pilotSession`, `pilot`, `#pilotBar` | 로봇 실험실과 모터 미션(13~49). `controller.bind`로 연결한 함수가 버튼. 카메라가 주 화면, 한 번 누름은 주행 1초까지. 실험실은 `labFrame` 기준으로 상태를 되돌리고, 미션은 출발선부터의 도전 기록을 `_school_grade`로 판정(`variants` 미션은 연습만, 부딪히면 초기화해야 성공) |
+| 조종기 공방 | `#workshop`, `ws`, `wsParse`, `wsSource`, `wsOpen` | 오른쪽 패널 위에 뜨는 조종기 그림. 버튼을 골라 그림·색을 꾸미고 '누르면 할 일'(함수 내용)을 채우면 편집기 코드(`def` + `controller.bind`)가 만들어진다. 모양은 코드 맨 위 `# 조종기 모양: {...}` 주석에 담겨 저장·이어가기된다. ② 미션(`review.binds`)에서 자동으로 열리고, 다른 모터 미션은 편집기 위 🎮 버튼으로 연다. 만든 뒤에는 조종하기 모드에서 그 조종기 버튼으로 왼쪽 화면의 로봇을 움직인다 |
 | 로봇 말 | `robotSay`, `chatterLine`, `updateChatter` | 말풍선, 혼잣말(미션당 최대 3번, 끌 수 있음) |
 | 실행 결과 | `reportRunLines`, `markLine`, `friendlyError` | 멈춘 줄 표시와 쉬운 오류 설명 |
 | 진도 저장 | `progressKey`, `checkpointKey`, `resumeIndex()`, `legacyRemap` | localStorage(v3). v2(40개 시절) 기록은 `legacyRemap`으로 새 번호에 옮긴다. 완성한 조종기는 `myControllerKey`에 저장 |

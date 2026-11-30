@@ -276,6 +276,88 @@
   @keyframes sampleNudge{50%{box-shadow:0 0 0 5px #f7bc6d66}}
   @media(prefers-reduced-motion:reduce){#sample.nudge{animation:none;box-shadow:0 0 0 3px #f7bc6d}}
 
+/* ---------- 조종기 공방: 오른쪽 패널 위에 뜨는 조종기 만들기·조종 화면 ---------- */
+.panel.right{position:relative}
+.workshop{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,#121c2d,#0f1828);color:var(--txt)}
+.workshop[hidden]{display:none}
+.wsHead{display:flex;align-items:flex-start;gap:10px;padding:12px 14px 10px;border-bottom:1px solid var(--stroke)}
+.wsHead .wsTitle{flex:1;min-width:0}
+.wsHead .wsKicker{font-size:11px;letter-spacing:.4px;color:var(--aqua);font-weight:700}
+.wsHead h2{margin:2px 0 4px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsGoal{margin:0;font-size:12.5px;line-height:1.45;color:#d6e2f2}
+.wsGoal b{color:#ffcf8a}
+.wsHeadBtns{display:flex;gap:6px;flex-shrink:0}
+.wsLeft{min-height:0;display:flex;flex-direction:column;gap:9px;overflow:auto}
+.wsLegend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:#9fb3cc;padding:2px 4px}
+.wsLegend i{font-style:normal;color:#eaf6ff}
+.wsBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:12px;padding:12px 14px}
+/* the controller itself */
+.wsDevice{--body:#1d6b73;container-type:inline-size;min-width:0;grid-template-columns:minmax(0,1fr);position:relative;align-self:stretch;flex-shrink:0;border-radius:28px;padding:12px 12px 14px;background:radial-gradient(120% 90% at 30% 0%,color-mix(in srgb,var(--body) 78%,#fff 22%),var(--body) 55%,color-mix(in srgb,var(--body) 70%,#000 30%));box-shadow:0 14px 30px #0008,inset 0 2px 0 #ffffff40,inset 0 -6px 0 #00000030;display:grid;gap:10px}
+.wsDevice>*{min-width:0}
+.wsPlate{display:flex;align-items:center;gap:6px;background:#0b1422d9;border-radius:12px;padding:6px 8px;box-shadow:inset 0 1px 3px #000a}
+.wsLed{width:9px;height:9px;border-radius:50%;background:#55606f;flex-shrink:0}
+.wsLed.on{background:#5ff2b0;box-shadow:0 0 8px #5ff2b0}
+.wsPlate input{flex:1;min-width:0;width:0;background:transparent;border:0;color:#eaf6ff;font:700 13px system-ui,sans-serif;outline:none}
+.wsPlate small{font-size:10.5px;color:#9fd8d0;white-space:nowrap}
+.wsPads{display:flex;align-items:center;justify-content:space-between;gap:6cqw}
+.wsDpad{display:grid;grid-template-columns:repeat(3,var(--k));grid-template-rows:repeat(3,var(--k));gap:1.6cqw;--k:clamp(36px,19.5cqw,64px)}
+.wsDpad .wsHub{grid-area:2/2;border-radius:12px;background:#0b142299;box-shadow:inset 0 2px 4px #0008}
+.wsActs{display:grid;gap:8px;justify-items:center}
+.wsKey{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border-radius:13px;border:2px dashed #ffffff55;background:#0b142266;color:#ffffffaa;font:600 10.5px system-ui,sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s,box-shadow .15s}
+.wsKey b{font-size:18px;line-height:1}
+.wsKey.round{width:var(--k,52px);height:var(--k,52px);border-radius:50%;--k:clamp(38px,20.5cqw,66px)}
+.wsKey.filled{border:2px solid #ffffffcc;background:var(--key,#2bb3b1);color:#fff;box-shadow:0 4px 0 #0006,inset 0 2px 0 #ffffff55}
+.wsKey.live{box-shadow:0 4px 0 #0006,0 0 0 3px #5ff2b080,inset 0 2px 0 #ffffff55}
+.wsKey.sel{outline:3px solid #ffd36e;outline-offset:2px}
+.wsKey.down{transform:translateY(3px);box-shadow:0 1px 0 #0006}
+.wsKey .wsNeed{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ffcf5a;color:#3b2500;font:800 11px/18px system-ui;text-align:center;box-shadow:0 1px 3px #0008}
+.wsKey .wsNeed.ok{background:#5ff2b0;color:#063b28}
+.wsCustom{display:flex;gap:6px;justify-content:center}
+.wsCustom .wsKey{width:auto;min-width:54px;height:40px;padding:0 10px;flex-direction:row;gap:4px;border-radius:12px}
+.wsCustom .wsKey b{font-size:15px}
+.wsBottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wsMode{display:flex;background:#0b1422b3;border-radius:999px;padding:3px}
+.wsMode button{border:0;border-radius:999px;padding:6px clamp(6px,3cqw,11px);white-space:nowrap;background:transparent;color:#bfe7e4;font:700 12px system-ui;cursor:pointer}
+.wsMode button[aria-pressed="true"]{background:#eaf6ff;color:#0d2531}
+.wsStop{flex-shrink:0;white-space:nowrap;padding:0;font-size:clamp(9.5px,3.8cqw,11px)!important;width:clamp(38px,15cqw,48px);height:clamp(38px,15cqw,48px);border-radius:50%;border:3px solid #ffd1d1;background:radial-gradient(circle at 35% 30%,#ff7a7a,#d22d3d);color:#fff;font:800 11px system-ui;box-shadow:0 4px 0 #6d1220;cursor:pointer}
+.wsStop:active{transform:translateY(3px);box-shadow:0 1px 0 #6d1220}
+.wsSkins{display:flex;gap:5px;justify-content:center}
+.wsSkins button{width:18px;height:18px;border-radius:50%;border:2px solid #ffffff80;cursor:pointer;padding:0}
+.wsSkins button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px #ffd36e}
+/* right column: editing one button, or the driving guide */
+.wsSide{min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto;padding-right:2px}
+.wsCard{background:#16233a;border:1px solid #2a3b57;border-radius:12px;padding:9px 10px}
+.wsCard h3{margin:0 0 6px;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.wsCard h3 .wsChip{font-weight:600}
+.wsRow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.wsSwatch{width:22px;height:22px;border-radius:7px;border:2px solid transparent;cursor:pointer;padding:0}
+.wsSwatch[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px #ffd36e}
+.wsIcon{width:28px;height:28px;border-radius:8px;border:1px solid #33486a;background:#0f1a2c;color:#eaf6ff;font-size:15px;cursor:pointer;padding:0}
+.wsIcon[aria-pressed="true"]{background:#1f5f66;border-color:#55e0e0}
+.wsField{display:flex;align-items:center;gap:6px;font-size:12px;color:#a9bdd6;margin-bottom:6px}
+.wsField input{flex:1;min-width:0;background:#0d1626;border:1px solid #33486a;border-radius:8px;padding:6px 8px;color:#eaf6ff;font:13px ui-monospace,monospace}
+.wsField input:disabled{opacity:.75}
+.wsBodyEdit{display:flex;border:1px solid #33486a;border-radius:9px;background:#0d1626;overflow:hidden}
+.wsBodyEdit .wsDef{padding:7px 0 7px 9px;font:12.5px/1.55 ui-monospace,monospace;color:#7fa7c9;white-space:pre}
+.wsBodyEdit textarea{flex:1;min-width:0;min-height:74px;max-height:150px;resize:vertical;border:0;outline:0;background:transparent;color:#c8e7f7;padding:7px 9px;font:12.5px/1.55 ui-monospace,monospace;tab-size:4;white-space:pre}
+.wsChips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.wsChips button{border:1px solid #33607a;background:#11283a;color:#bfe7f7;border-radius:7px;padding:3px 7px;font:11.5px ui-monospace,monospace;cursor:pointer}
+.wsPreview{margin:0;padding:7px 9px;border-radius:9px;background:#0b1422;color:#9fc4e0;font:11.5px/1.5 ui-monospace,monospace;white-space:pre;overflow:auto;max-height:96px}
+.wsPreview .kw{color:#ffb86b}.wsPreview .fn{color:#7ee0c8}.wsPreview .st{color:#ffd36e}
+.wsMini{border:1px solid #3a4f70;background:#1b2b44;color:#dbeaff;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer}
+.wsMini.danger{border-color:#6b3444;background:#3a1f2b;color:#ffc5cb}
+.wsHelp{margin:0;font-size:12px;line-height:1.5;color:#b9cbe0}
+.wsHelp b{color:#eaf6ff}
+.wsFoot{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--stroke);background:#101a2a}
+.wsStatus{flex:1;min-width:0;font-size:12.5px;color:#bfe7e4;line-height:1.4}
+.wsStatus.err{color:#ffb4b4}
+.wsStatus.win{color:#7dffb8;font-weight:700}
+.wsMake{border:0;border-radius:11px;padding:10px 14px;font:800 13px system-ui;background:linear-gradient(180deg,#6af0e6,#2fc4c4);color:#06262c;cursor:pointer;box-shadow:0 3px 0 #127c7f;white-space:nowrap}
+.wsMake:disabled{opacity:.5;cursor:wait}
+.wsMake:active{transform:translateY(2px);box-shadow:0 1px 0 #127c7f}
+body.workshopOn #pilotKeys,body.workshopOn #pilotStop,body.workshopOn #pilotMake{display:none}
+@media(max-width:1180px){.wsBody{gap:9px;padding:10px}.wsDevice{padding:10px 9px 12px;border-radius:22px}.wsKey span{font-size:10px}}
+@media(max-width:850px){.workshop{position:fixed;inset:auto 0 0 0;height:min(78vh,640px);border-top:2px solid #2bb3b1;border-radius:16px 16px 0 0}}
 </style></head><body>
 <main class="titleScreen" id="titleScreen" hidden>
   <section class="titleMenu" aria-labelledby="titleHeading">
@@ -423,7 +505,7 @@
       <dt>기본 센서</dt><dd><code>sensor.distance()</code> (머리 방향의 거리, mm 또는 None) · <code>sensor.touch()</code> · <code>sensor.heading()</code> · <code>sensor.wheels()</code> · <code>sensor.battery()</code> · <code>sensor.floor()</code></dd>
       <dt>추가 장착</dt><dd><code>camera.read()</code> 표지판 · <code>camera.observe()</code> 실제 물건 · <code>camera.training()</code> 연습 자료 · <code>ai.fit(예시)</code> · <code>ai.predict(특징값)</code></dd>
     </dl><p>모든 명령은 <code>robot.</code>으로 시작합니다. 바퀴 속도는 도/초, 양의 회전 각도는 오른쪽입니다.</p><p>가상 로봇 사양 · 바퀴 지름 80 mm · 바퀴 간격 180 mm · 전방 센서 범위 1,200 mm · 머리 좌우 ±90°</p></details>
-  </div></div><div class="codeTop"><strong>🐍 Python 코드 편집기</strong><button class="mini ghostToggle" id="ghostToggle" type="button" aria-label="고스트라이팅" aria-describedby="ghostHelp" aria-pressed="true">고스트라이팅 <span aria-hidden="true">켜짐</span></button><button class="mini ghostToggle" id="chatterToggle" type="button" aria-label="로봇 말걸기" aria-pressed="true">로봇 말걸기 <span aria-hidden="true">켜짐</span></button></div>
+  </div></div><div class="codeTop"><strong>🐍 Python 코드 편집기</strong><button class="mini ghostToggle" id="ghostToggle" type="button" aria-label="고스트라이팅" aria-describedby="ghostHelp" aria-pressed="true">고스트라이팅 <span aria-hidden="true">켜짐</span></button><button class="mini ghostToggle" id="workshopToggle" type="button" hidden>🎮 조종기 공방</button><button class="mini ghostToggle" id="chatterToggle" type="button" aria-label="로봇 말걸기" aria-pressed="true">로봇 말걸기 <span aria-hidden="true">켜짐</span></button></div>
   <p class="srOnly" id="editorHelp">Ctrl+Space로 자동완성 목록을 열 수 있습니다. 방향키로 선택하고 Enter 또는 Tab으로 입력하세요.</p>
   <p class="srOnly" id="ghostHelp">회색 글씨는 예제 미리보기입니다. 코드 검사와 실행에는 직접 입력한 코드나 예제 코드 버튼으로 불러온 코드가 사용됩니다.</p>
   <div class="editorWrap"><div class="lineNums" id="nums" aria-hidden="true">1</div>
@@ -432,7 +514,12 @@
       <textarea class="editor" id="code" spellcheck="false" aria-label="파이썬 코드" aria-describedby="ghostHelp editorHelp" aria-autocomplete="list" aria-controls="codeSuggestions"></textarea>
       <div class="codeSuggestions" id="codeSuggestions" role="listbox" aria-label="Python 자동완성" hidden></div>
     </div>
-  </div><div class="help" id="apiHelp"><span class="kbd">robot.move(1)</span> 전진 · <span class="kbd">robot.turn_right()</span> 회전 · <span class="kbd">robot.pick_up()</span> 집기 · <span class="kbd">robot.drop()</span> 내려놓기 · <span class="kbd">robot.front_is_clear()</span> 센서</div><div class="actions"><button class="secondary" id="hint">💡 힌트</button><button class="secondary" id="sample">예제 코드</button><button class="secondary" id="compile">① 코드 검사</button><button class="primary" id="upload" disabled aria-describedby="codeGate">② 업로드 · 실행 ▶</button><button class="danger" id="stop">■ 중지</button><small id="codeGate" class="codeGate" role="status">코드 검사 후 실행할 수 있습니다.</small></div><div class="consoleHead"><strong>실행 콘솔</strong><span id="runState">대기 중</span></div><pre id="console">Python 엔진을 불러오고 있습니다. 최초 실행 시 인터넷이 필요합니다.</pre></section></main><div class="toast" id="toast"></div>
+  </div><div class="help" id="apiHelp"><span class="kbd">robot.move(1)</span> 전진 · <span class="kbd">robot.turn_right()</span> 회전 · <span class="kbd">robot.pick_up()</span> 집기 · <span class="kbd">robot.drop()</span> 내려놓기 · <span class="kbd">robot.front_is_clear()</span> 센서</div><div class="actions"><button class="secondary" id="hint">💡 힌트</button><button class="secondary" id="sample">예제 코드</button><button class="secondary" id="compile">① 코드 검사</button><button class="primary" id="upload" disabled aria-describedby="codeGate">② 업로드 · 실행 ▶</button><button class="danger" id="stop">■ 중지</button><small id="codeGate" class="codeGate" role="status">코드 검사 후 실행할 수 있습니다.</small></div><div class="consoleHead"><strong>실행 콘솔</strong><span id="runState">대기 중</span></div><pre id="console">Python 엔진을 불러오고 있습니다. 최초 실행 시 인터넷이 필요합니다.</pre><div class="workshop" id="workshop" role="region" aria-label="조종기 공방" hidden>
+  <div class="wsHead"><div class="wsTitle"><div class="wsKicker">🎮 조종기 공방</div><h2 id="wsMission"></h2><p class="wsGoal" id="wsGoal"></p></div><div class="wsHeadBtns"><button class="wsMini" id="wsCode" type="button">미션·코드 보기</button></div></div>
+  <div class="wsBody"><div class="wsLeft"><div class="wsDevice" id="wsDevice" role="group" aria-label="내 조종기"></div><div class="wsLegend" id="wsLegend"></div></div><div class="wsSide" id="wsSide"></div></div>
+  <div class="wsFoot"><span class="wsStatus" id="wsStatus" role="status"></span><button class="wsMake" id="wsMake" type="button">🔧 조종기에 넣기</button></div>
+</div>
+</section></main><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -4261,6 +4348,396 @@ openHome=function(){
   openHomeBeforePilot();
   pilotRefresh();
 };
+
+// ------------------------------------------------------------- controller workshop
+// The controller chapter is built on a picture of a controller, not in a bare editor.
+// Every button is one Python function plus one controller.bind line; the workshop only
+// edits that code (shown at all times) and the look of the controller, which rides along
+// in a comment line so it travels with drafts and with the saved "my controller".
+const wsStandard=[
+  {label:'앞',fn:'앞으로',icon:'↑',spot:'up'},{label:'뒤',fn:'뒤로',icon:'↓',spot:'down'},
+  {label:'왼쪽',fn:'왼쪽으로',icon:'↺',spot:'left'},{label:'오른쪽',fn:'오른쪽으로',icon:'↻',spot:'right'},
+  {label:'집기',fn:'집기',icon:'✊',spot:'act'},{label:'놓기',fn:'놓기',icon:'✋',spot:'act'}];
+const wsKeyColors=['#2bb3b1','#3a86ff','#ff8a3d','#ef5da8','#43c463','#8b5cf6','#64748b'];
+const wsBodyColors=['#1d6b73','#24507e','#a2552a','#93406d','#3c7a3a','#4b3f8f','#4a5568'];
+const wsIcons=['↑','↓','↺','↻','✊','✋','★','⚡','📦','🔔','🎯','👋'];
+const wsMetaLine=/^#\s*조종기 모양:\s*(\{.*\})\s*$/;
+const wsNoise=new Set(['# 내 조종기','# 이번 미션에 필요한 버튼이 있으면 아래에 더 만들어요.']);
+const wsName=/^[A-Za-z_가-힣][A-Za-z0-9_가-힣]*$/;
+const wsKeywords=new Set(pythonWords.concat(['print','robot','controller']));
+const ws={open:false,mode:'make',sel:'앞',model:null,dirty:false};
+
+function wsParse(source){
+  const lines=source.replace(/\r/g,'').split('\n');
+  let meta={};
+  const defs=new Map(),binds=[],extra=[];
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    const metaMatch=line.match(wsMetaLine);
+    if(metaMatch){try{meta=JSON.parse(metaMatch[1])||{};}catch{}continue;}
+    if(wsNoise.has(line.trim()))continue;
+    const def=line.match(/^def\s+([A-Za-z_가-힣][A-Za-z0-9_가-힣]*)\s*\(\s*\)\s*:\s*$/);
+    if(def){
+      const body=[];
+      let j=i+1;
+      while(j<lines.length&&(lines[j].trim()===''||/^\s/.test(lines[j]))){body.push(lines[j]);j++;}
+      while(body.length&&!body[body.length-1].trim())body.pop();
+      const indent=Math.min(...body.filter(l=>l.trim()).map(l=>l.match(/^\s*/)[0].length),99);
+      defs.set(def[1],{text:lines.slice(i,i+1+body.length).join('\n'),body:body.map(l=>l.slice(Math.min(indent,l.match(/^\s*/)[0].length))).join('\n')});
+      i=i+body.length;
+      continue;
+    }
+    const bind=line.match(/^controller\s*\.\s*bind\s*\(\s*(["'])(.+?)\1\s*,\s*([A-Za-z_가-힣][A-Za-z0-9_가-힣]*)\s*\)\s*$/);
+    if(bind){binds.push({label:bind[2],fn:bind[3]});continue;}
+    extra.push(line);
+  }
+  const keys=new Map();
+  for(const {label,fn} of binds){
+    const def=defs.get(fn);
+    keys.set(label,{label,fn,body:def?def.body:'',icon:meta.keys?.[label]?.icon,color:meta.keys?.[label]?.color});
+  }
+  const bound=new Set(binds.map(b=>b.fn));
+  const helpers=[...defs].filter(([name])=>!bound.has(name)).map(([,d])=>d.text);
+  while(extra.length&&!extra[0].trim())extra.shift();
+  while(extra.length&&!extra[extra.length-1].trim())extra.pop();
+  return {name:typeof meta.name==='string'?meta.name:'내 조종기',body:meta.body||wsBodyColors[0],keys,helpers,extra};
+}
+function wsSlots(model){
+  const custom=[...model.keys.keys()].filter(label=>!wsStandard.some(s=>s.label===label));
+  return [...wsStandard.map(s=>({...s,custom:false})),...custom.map((label,i)=>({label,fn:'',icon:'★',spot:'custom',custom:true}))];
+}
+function wsSource(model){
+  const keys={};
+  const out=[];
+  out.push('# 조종기 모양: '+JSON.stringify({name:model.name,body:model.body,keys:Object.fromEntries([...model.keys].map(([l,k])=>[l,{icon:k.icon,color:k.color}]))}));
+  for(const helper of model.helpers)out.push(helper,'');
+  const made=[...model.keys.values()].filter(k=>k.body.trim()&&k.fn);
+  for(const key of made){
+    out.push(`def ${key.fn}():`);
+    for(const line of key.body.replace(/\s+$/,'').split('\n'))out.push(line.trim()?'    '+line:'');
+    out.push('');
+  }
+  for(const key of made)out.push(`controller.bind("${key.label}", ${key.fn})`);
+  if(model.extra.length)out.push('',...model.extra);
+  return out.join('\n').replace(/\n{3,}/g,'\n\n')+'\n';
+}
+function wsMission(){return schoolMission();}
+function wsNeeds(){return wsMission()?.review?.binds??[];}
+function wsAvailable(){return Boolean(wsMission()&&wsMission().mode==='motor'&&!isFreeLab()&&!homeOpen);}
+function wsLoad(){ws.model=wsParse($('code').value);ws.dirty=false;}
+function wsSave(){
+  if(!ws.model)return;
+  $('code').value=wsSource(ws.model);
+  updateNums();
+  invalidate();
+  ws.dirty=true;
+}
+function wsKey(label){
+  const std=wsStandard.find(s=>s.label===label);
+  if(!ws.model.keys.has(label))ws.model.keys.set(label,{label,fn:std?.fn??'',body:'',icon:std?.icon??'★',color:undefined});
+  return ws.model.keys.get(label);
+}
+function wsMade(label){const k=ws.model?.keys.get(label);return Boolean(k&&k.body.trim()&&k.fn);}
+function wsNote(text,kind=''){$('wsStatus').textContent=text;$('wsStatus').className='wsStatus'+(kind?' '+kind:'');}
+function wsKeyButton(slot){
+  const key=ws.model.keys.get(slot.label);
+  const made=wsMade(slot.label);
+  const live=pilot.names.includes(slot.label);
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='wsKey'+(slot.spot==='act'?' round':'')+(made?' filled':'')+(live&&ws.mode==='play'?' live':'')+(ws.mode==='make'&&ws.sel===slot.label?' sel':'');
+  if(key?.color)button.style.setProperty('--key',key.color);
+  const icon=document.createElement('b');
+  icon.textContent=made?(key.icon||slot.icon):(ws.mode==='play'?'🔒':'＋');
+  const name=document.createElement('span');
+  name.textContent=slot.label;
+  button.append(icon,name);
+  if(wsNeeds().includes(slot.label)){
+    const need=document.createElement('i');
+    need.className='wsNeed'+(made?' ok':'');
+    need.textContent=made?'✓':'★';
+    need.setAttribute('aria-hidden','true');
+    button.append(need);
+  }
+  button.setAttribute('aria-label',slot.label+(made?' 버튼':' (아직 비어 있음)')+(wsNeeds().includes(slot.label)?' · 이번 미션에 필요':''));
+  button.dataset.label=slot.label;
+  button.addEventListener('pointerdown',event=>{
+    if(event.button>0)return;
+    if(ws.mode==='make'){ws.sel=slot.label;wsRender();return;}
+    event.preventDefault();
+    try{button.setPointerCapture(event.pointerId);}catch{}
+    button.classList.add('down');
+    if(!live){wsNote(made?'‘조종기에 넣기’를 눌러야 이 버튼이 움직여요.':'아직 비어 있는 버튼이에요. 만들기에서 채워요.');return;}
+    pilotStart(slot.label);
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,()=>{
+    button.classList.remove('down');
+    if(ws.mode==='play')pilotRelease(slot.label);
+  });
+  button.addEventListener('contextmenu',event=>event.preventDefault());
+  return button;
+}
+function wsRenderDevice(){
+  const device=$('wsDevice');
+  device.style.setProperty('--body',ws.model.body);
+  const slots=wsSlots(ws.model);
+  const made=slots.filter(s=>wsMade(s.label)).length;
+  const liveCount=pilot.names.length;
+  const plate=document.createElement('div');plate.className='wsPlate';
+  const led=document.createElement('span');led.className='wsLed'+(liveCount?' on':'');
+  const nameInput=document.createElement('input');
+  nameInput.value=ws.model.name;nameInput.maxLength=12;nameInput.setAttribute('aria-label','조종기 이름');
+  nameInput.addEventListener('change',()=>{ws.model.name=nameInput.value.trim()||'내 조종기';wsSave();});
+  const info=document.createElement('small');
+  info.textContent=liveCount?`연결 ${liveCount}개`:`버튼 ${made}개`;
+  plate.append(led,nameInput,info);
+  const pads=document.createElement('div');pads.className='wsPads';
+  const dpad=document.createElement('div');dpad.className='wsDpad';
+  const place={up:'1/2',left:'2/1',right:'2/3',down:'3/2'};
+  for(const slot of slots.filter(s=>place[s.spot])){
+    const b=wsKeyButton(slot);b.style.gridArea=place[slot.spot];dpad.append(b);
+  }
+  const hub=document.createElement('span');hub.className='wsHub';dpad.append(hub);
+  const acts=document.createElement('div');acts.className='wsActs';
+  for(const slot of slots.filter(s=>s.spot==='act'))acts.append(wsKeyButton(slot));
+  pads.append(dpad,acts);
+  const custom=document.createElement('div');custom.className='wsCustom';
+  for(const slot of slots.filter(s=>s.custom))custom.append(wsKeyButton(slot));
+  if(ws.mode==='make'&&slots.filter(s=>s.custom).length<3){
+    const add=document.createElement('button');add.type='button';add.className='wsKey';
+    add.innerHTML='<b>＋</b><span>새 버튼</span>';
+    add.style.cssText='flex-direction:row;height:40px;padding:0 10px;border-radius:12px;gap:4px';
+    add.onclick=()=>{
+      let n=1;while(ws.model.keys.has('버튼'+n))n++;
+      ws.model.keys.set('버튼'+n,{label:'버튼'+n,fn:'',body:'',icon:'★'});
+      ws.sel='버튼'+n;wsRender();
+    };
+    custom.append(add);
+  }
+  const bottom=document.createElement('div');bottom.className='wsBottom';
+  const mode=document.createElement('div');mode.className='wsMode';mode.setAttribute('role','group');mode.setAttribute('aria-label','공방 모드');
+  for(const [id,label] of [['make','✏️ 만들기'],['play','🕹 조종하기']]){
+    const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(ws.mode===id));
+    b.onclick=()=>wsSetMode(id);mode.append(b);
+  }
+  const stop=document.createElement('button');stop.type='button';stop.className='wsStop';stop.textContent='정지';
+  stop.onclick=()=>{pilotHalt('그 자리에서 멈췄어요.');setRobotMood('surprised',1400);};
+  bottom.append(mode,stop);
+  const skins=document.createElement('div');skins.className='wsSkins';skins.setAttribute('role','group');skins.setAttribute('aria-label','조종기 색');
+  for(const color of wsBodyColors){
+    const b=document.createElement('button');b.type='button';b.style.background=color;b.setAttribute('aria-label','조종기 색 바꾸기');
+    b.setAttribute('aria-pressed',String(ws.model.body===color));
+    b.onclick=()=>{ws.model.body=color;wsSave();wsRender();};skins.append(b);
+  }
+  device.replaceChildren(plate,pads,custom,bottom,skins);
+  $('wsLegend').innerHTML=ws.mode==='make'
+    ?'<span><i>＋</i> 빈 버튼</span><span><i>★</i> 이번 미션에 필요</span><span><i>✓</i> 채움</span><span>버튼을 눌러 고르고 오른쪽에서 채워요.</span>'
+    :'<span><i>🔒</i> 아직 조종기에 안 넣은 버튼</span><span>버튼 하나 = 함수 하나 + bind 한 줄</span>';
+}
+function wsChipList(){
+  const api=wsMission()?.allowedApi??[];
+  const chips=[['move','robot.move()','앞뒤로 mm'],['turn','robot.turn()','돌기 (도)'],['grip','robot.grip("left", )','집게'],
+    ['drive','robot.drive(, , )','두 바퀴'],['interact','robot.interact("")','작업대'],['stop','robot.stop()','멈춤'],
+    ['attach','robot.attach()','카트 연결'],['detach','robot.detach()','카트 분리'],['dock','robot.dock("")','도킹']];
+  return chips.filter(([name])=>api.includes(name));
+}
+function wsHighlight(code){
+  const esc=code.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  return esc.replace(/("[^"\n]*")/g,'<span class="st">$1</span>').replace(/\b(def)\b/g,'<span class="kw">$1</span>')
+    .replace(/(controller\.bind)/g,'<span class="fn">$1</span>');
+}
+function wsRenderSide(){
+  const side=$('wsSide');
+  if(ws.mode==='play'){
+    const card=document.createElement('div');card.className='wsCard';
+    const live=pilot.names.length;
+    card.innerHTML=`<h3>🕹 조종하기</h3><p class="wsHelp">${live?'<b>왼쪽 화면</b>의 로봇을 보면서 조종기 버튼을 눌러요. 짧게 누르면 한 번, <b>길게 누르면 계속</b> 움직여요. 키보드 화살표도 돼요.':'아직 조종기에 넣은 버튼이 없어요. <b>✏️ 만들기</b>에서 버튼을 채우고 아래 <b>조종기에 넣기</b>를 눌러요.'}</p>`;
+    const goal=document.createElement('div');goal.className='wsCard';
+    goal.innerHTML=`<h3>🎯 이번 목표</h3><p class="wsHelp"></p>`;
+    goal.querySelector('p').textContent=missionGoalText(wsMission());
+    const tools=document.createElement('div');tools.className='wsRow';
+    const reset=document.createElement('button');reset.type='button';reset.className='wsMini';reset.textContent='↺ 로봇 처음 자리로';
+    reset.onclick=()=>{$('resetRobot').onclick();wsNote('처음 자리에서 다시 시작해요.');};
+    tools.append(reset);
+    card.append(tools);
+    side.replaceChildren(card,goal);
+    return;
+  }
+  const slot=wsSlots(ws.model).find(s=>s.label===ws.sel)??wsSlots(ws.model)[0];
+  ws.sel=slot.label;
+  const key=ws.model.keys.get(slot.label)??{label:slot.label,fn:slot.fn,body:'',icon:slot.icon};
+  // Look
+  const look=document.createElement('div');look.className='wsCard';
+  const need=wsNeeds().includes(slot.label);
+  look.innerHTML=`<h3>${need?'★ ':''}‘${slot.label}’ 버튼 꾸미기</h3>`;
+  if(slot.custom){
+    const f=document.createElement('label');f.className='wsField';f.textContent='버튼 글자';
+    const input=document.createElement('input');input.value=slot.label;input.maxLength=6;
+    input.addEventListener('change',()=>{
+      const next=input.value.trim();
+      if(!next||next===slot.label)return;
+      if(ws.model.keys.has(next)||wsStandard.some(s=>s.label===next)){wsNote('같은 이름의 버튼이 이미 있어요.','err');input.value=slot.label;return;}
+      const entries=[...ws.model.keys].map(([l,k])=>l===slot.label?[next,{...k,label:next}]:[l,k]);
+      ws.model.keys=new Map(entries);ws.sel=next;wsSave();wsRender();
+    });
+    f.append(input);look.append(f);
+  }
+  const icons=document.createElement('div');icons.className='wsRow';
+  for(const icon of wsIcons){
+    const b=document.createElement('button');b.type='button';b.className='wsIcon';b.textContent=icon;
+    b.setAttribute('aria-pressed',String((key.icon||slot.icon)===icon));b.setAttribute('aria-label','그림 '+icon);
+    b.onclick=()=>{wsKey(slot.label).icon=icon;wsSave();wsRender();};icons.append(b);
+  }
+  const colors=document.createElement('div');colors.className='wsRow';colors.style.marginTop='6px';
+  for(const color of wsKeyColors){
+    const b=document.createElement('button');b.type='button';b.className='wsSwatch';b.style.background=color;
+    b.setAttribute('aria-pressed',String((key.color||wsKeyColors[0])===color));b.setAttribute('aria-label','버튼 색');
+    b.onclick=()=>{wsKey(slot.label).color=color;wsSave();wsRender();};colors.append(b);
+  }
+  look.append(icons,colors);
+  // Behaviour
+  const act=document.createElement('div');act.className='wsCard';
+  act.innerHTML='<h3>누르면 할 일 <span class="wsChip" style="font-size:11px;color:#9fb3cc">· 파이썬 함수</span></h3>';
+  const nameField=document.createElement('label');nameField.className='wsField';nameField.textContent='함수 이름';
+  const nameInput=document.createElement('input');nameInput.value=key.fn||'';nameInput.placeholder='예: '+(slot.fn||'내버튼');nameInput.spellcheck=false;
+  nameInput.addEventListener('change',()=>{
+    const next=nameInput.value.trim();
+    if(next&&(!wsName.test(next)||wsKeywords.has(next))){wsNote('함수 이름은 글자로 시작하고, 띄어쓰기 없이 지어요.','err');nameInput.value=key.fn||'';return;}
+    if(next&&[...ws.model.keys.values()].some(k=>k!==ws.model.keys.get(slot.label)&&k.fn===next)){wsNote('다른 버튼이 이미 쓰는 함수 이름이에요.','err');nameInput.value=key.fn||'';return;}
+    wsKey(slot.label).fn=next;wsSave();wsRender();
+  });
+  nameField.append(nameInput);
+  const edit=document.createElement('div');edit.className='wsBodyEdit';
+  const area=document.createElement('textarea');area.spellcheck=false;area.value=key.body||'';
+  area.placeholder='# 이 버튼을 누르면 로봇이 할 일\n# 아래 명령 단추를 눌러 넣어요';
+  area.setAttribute('aria-label',`‘${slot.label}’ 버튼 함수 내용`);
+  area.addEventListener('input',()=>{wsKey(slot.label).body=area.value;wsSave();wsRenderPreview();wsRenderDevice();});
+  area.addEventListener('keydown',event=>{
+    if(event.key==='Tab'){event.preventDefault();area.setRangeText('    ',area.selectionStart,area.selectionEnd,'end');area.dispatchEvent(new Event('input'));}
+  });
+  edit.append(area);
+  const chips=document.createElement('div');chips.className='wsChips';
+  for(const [,snippet,hint] of wsChipList()){
+    const b=document.createElement('button');b.type='button';b.textContent=snippet;b.title=hint;
+    b.onclick=()=>{
+      const start=area.selectionStart,before=area.value.slice(0,start);
+      const lead=before&&!before.endsWith('\n')?'\n':'';
+      area.setRangeText(lead+snippet,start,area.selectionEnd,'end');
+      // Put the cursor where the numbers go.
+      const hole=area.value.lastIndexOf('(',area.selectionEnd)+1;
+      const inside=snippet.indexOf('"')>-1?area.value.indexOf('"',hole)+1:hole;
+      area.focus();area.setSelectionRange(inside,inside);
+      area.dispatchEvent(new Event('input'));
+    };
+    chips.append(b);
+  }
+  act.append(nameField,edit,chips);
+  // Code it becomes
+  const code=document.createElement('div');code.className='wsCard';
+  code.innerHTML='<h3>이 버튼의 파이썬 코드</h3><pre class="wsPreview" id="wsPreview"></pre>';
+  const tools=document.createElement('div');tools.className='wsRow';tools.style.marginTop='6px';
+  const clear=document.createElement('button');clear.type='button';clear.className='wsMini danger';clear.textContent='버튼 비우기';
+  clear.onclick=()=>{
+    if(slot.custom)ws.model.keys.delete(slot.label);else{const k=wsKey(slot.label);k.body='';}
+    if(slot.custom)ws.sel='앞';
+    wsSave();wsRender();
+  };
+  tools.append(clear);code.append(tools);
+  side.replaceChildren(look,act,code);
+  wsRenderPreview();
+}
+function wsRenderPreview(){
+  const pre=$('wsPreview');if(!pre)return;
+  const key=ws.model.keys.get(ws.sel);
+  if(!key||!key.body.trim()){pre.innerHTML='<span style="color:#7d8fa8"># 할 일을 채우면 여기에 코드가 생겨요.</span>';return;}
+  const fn=key.fn||'□□□';
+  const body=key.body.replace(/\s+$/,'').split('\n').map(l=>l.trim()?'    '+l:'').join('\n');
+  pre.innerHTML=wsHighlight(`def ${fn}():\n${body}\n\ncontroller.bind("${key.label}", ${fn})`);
+}
+function wsRender(){
+  if(!ws.open||!ws.model)return;
+  const current=wsMission();
+  $('wsMission').textContent=String(mission+1).padStart(2,'0')+' · '+current.name;
+  const needs=wsNeeds();
+  $('wsGoal').replaceChildren();
+  const goal=document.createElement('span');goal.textContent=missionGoalText(current);
+  if(needs.length){
+    const b=document.createElement('b');b.textContent='★ 필요한 버튼: '+needs.join(', ')+' · ';
+    $('wsGoal').append(b);
+  }
+  $('wsGoal').append(goal);
+  wsRenderDevice();
+  wsRenderSide();
+  const live=pilot.names.length;
+  $('wsMake').textContent=live&&!ws.dirty?'🔧 조종기 다시 넣기':'🔧 조종기에 넣기';
+}
+function wsSetMode(mode){
+  ws.mode=mode;
+  if(mode==='play'&&!pilot.on)pilotEnter();
+  wsRender();
+  if(mode==='play')wsNote(pilot.names.length?(ws.dirty?'고친 내용은 ‘조종기에 넣기’를 눌러야 버튼에 들어가요.':pilotIdle()):'아직 조종기에 넣은 버튼이 없어요.');
+  else wsNote('버튼을 골라 꾸미고, 누르면 할 일을 채워요.');
+}
+function wsOpen(){
+  if(!wsAvailable())return;
+  ws.open=true;
+  wsLoad();
+  const needs=wsNeeds();
+  ws.sel=needs.find(label=>!wsMade(label))??needs[0]??'앞';
+  ws.mode=pilot.names.length&&!needs.some(l=>!wsMade(l))?'play':'make';
+  $('workshop').hidden=false;
+  document.body.classList.add('workshopOn');
+  if(!pilot.on)pilotEnter();
+  wsRender();
+  wsNote(ws.mode==='make'?(needs.length?`★ 표시 버튼(${needs.join(', ')})을 채워 조종기를 만들어요.`:'버튼을 골라 꾸미고, 누르면 할 일을 채워요.'):pilotIdle());
+}
+function wsClose(){
+  ws.open=false;
+  $('workshop').hidden=true;
+  document.body.classList.remove('workshopOn');
+}
+async function wsMakeButtons(){
+  if(!ws.model)return;
+  const empty=wsNeeds().filter(label=>!wsMade(label));
+  wsSave();
+  $('wsMake').disabled=true;
+  wsNote('조종기에 버튼을 넣는 중이에요.');
+  try{
+    if(!pilot.on)pilotEnter();
+    await pilotMake();
+    ws.dirty=false;
+    if(pilot.names.length&&!$('wsStatus').classList.contains('err')){
+      ws.mode='play';
+      wsRender();
+      wsNote(empty.length?`버튼 ${pilot.names.length}개가 들어갔어요. 아직 ★ ${empty.join(', ')} 버튼이 비어 있어요.`:`버튼 ${pilot.names.length}개가 들어갔어요! 왼쪽 화면을 보며 눌러 봐요.`,'');
+    }else wsRender();
+  }finally{$('wsMake').disabled=false;}
+}
+// pilot notes also show in the workshop, and new buttons light up there.
+const pilotNoteBeforeWorkshop=pilotNote;
+pilotNote=function(text){
+  pilotNoteBeforeWorkshop(text);
+  if(!ws.open)return;
+  const kind=/성공/.test(text)?'win':/고친 뒤|멈췄어요\. 실행|못했|부딪|가까웠/.test(text)?'err':'';
+  wsNote(text,kind);
+};
+const pilotKeysBeforeWorkshop=pilotKeys;
+pilotKeys=function(){pilotKeysBeforeWorkshop();if(ws.open)wsRenderDevice();};
+$('wsMake').onclick=wsMakeButtons;
+$('wsCode').onclick=()=>{wsClose();$('code').focus({preventScroll:true});};
+$('workshopToggle').onclick=()=>wsOpen();
+// The workshop opens on its own in the controller chapter; elsewhere a button in the editor bar opens it.
+const missionSetBeforeWorkshop=missionSet;
+missionSet=function(i){
+  missionSetBeforeWorkshop(i);
+  wsClose();
+  $('workshopToggle').hidden=!wsAvailable();
+  if(wsAvailable()&&wsNeeds().length)wsOpen();
+};
+const openHomeBeforeWorkshop=openHome;
+openHome=function(){wsClose();openHomeBeforeWorkshop();};
+// Typing in the code editor is the other way to edit the same controller.
+$('code').addEventListener('input',()=>{if(ws.open&&document.activeElement===$('code'))wsLoad();});
 
 openTitle();
 getPy().then(()=>log('✓ Python 3 엔진 준비 완료')).catch(e=>log('⚠ Python 엔진 로드 실패: '+e));
