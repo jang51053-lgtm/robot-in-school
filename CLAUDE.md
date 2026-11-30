@@ -28,7 +28,7 @@
 | 모터 판정 | `const labBridge` | mm 단위 바퀴·센서·카메라·AI 시뮬레이션 + 판정 (Python 문자열) |
 | 공통 판정 | `const schoolGrading`, `_campus_grade` | `review` 조건을 검사 |
 | 캠퍼스 맵 | `buildCampusLayout`, `campusShell`, `campusFittings`, `campusWall` | 모터 미션의 방 8종 + 실험실 |
-| 바깥 건물 | `makeExterior`, `drawConnectedRooms`, `frameSchoolView` | 미션의 `campus.exterior`로 외벽·출입구·주변 방을 그림(13~40). 로봇은 시작방 + 문(`door`) + 문 너머 `hall`(복도) 방까지 다닐 수 있다(`_campus_areas`, labBridge 안). 교실·도서관 같은 가구 있는 방은 배경이라 들어갈 수 없다. JS 그림과 Python 판정이 같은 계산을 따로 하므로, 한쪽을 바꾸면 다른 쪽도 맞춘다. `exterior`가 없으면 `campusShell`·`campusFittings` |
+| 바깥 건물 | `makeExterior`, `drawConnectedRooms`, `furnish`, `frameSchoolView` | 미션의 `campus.exterior`로 외벽·출입구·주변 방을 그림(13~40). 로봇은 시작방 + 문(`door`) + 문 너머 `hall`·`lobby`·`seats`·`court` 방까지 다닐 수 있다(`_campus_layout`, labBridge 안). 벤치·농구대는 장애물로 함께 계산한다. 교실·도서관·급식실 같은 가구 많은 방은 배경이라 들어갈 수 없다. JS 그림과 Python 판정이 같은 계산을 따로 하므로, 방 배치나 `furnish`를 바꾸면 `_campus_layout`도 맞춘다. 미션 `walls`는 어디에 두든 그 맵 모양의 사물함·책꽂이·화단으로 그려지고 장애물이 된다 |
 | 격자 방 | `buildSchoolScene`, `sceneStyles` | 1~12번 미션의 방과 팔레트 |
 | 로봇 모델 | `labRobot`, `labHead`, `labArms`, `labWheels` | 바퀴 2개·팔·집게·LED 얼굴 |
 | 로봇 연기 | `updateRobotMotion`, `setRobotMood`, `playGesture` | 가감속 기울임·호흡·깜빡임·표정·몸짓 |
@@ -37,7 +37,7 @@
 | 실행 결과 | `reportRunLines`, `markLine`, `friendlyError` | 멈춘 줄 표시와 쉬운 오류 설명 |
 | 진도 저장 | `progressKey`, `checkpointKey`, `resumeIndex()` | localStorage |
 
-문 너머까지 가는 미션: 15(현관 앞문), 16(체육관 출구), 20·22(교실 사이 복도), 27(반납실 연결 복도), 32(본관 복도의 설비), 40(교구는 앞문 밖 반납 복도). 바닥 글씨(`campusFloorLabel`)는 글자 비율대로 판 크기를 정하므로 `width`는 최대 폭일 뿐이다.
+문 너머까지 가는 미션: 14~17, 19~23, 26, 27, 29~32, 34, 36, 39, 40. 시작방 안에서 끝나는 미션은 새 개념을 처음 익히는 13·18·24·25·28·33·35·37·38번뿐이다. 문 밖 경로는 길어도 괜찮다(조종 모드로 갈 수 있으므로). 바닥 글씨(`campusFloorLabel`)는 글자 비율대로 판 크기를 정하므로 `width`는 최대 폭일 뿐이다.
 
 좌우 방향: `scene.scale.x=-1`로 3D 장면을 뒤집어야 시뮬레이터의 왼쪽·오른쪽이 화면과 맞는다. 장면 밖의 것(카메라 위치·시선, 화면 위 말풍선 좌표)은 x 부호를 직접 뒤집고, 글자가 있는 텍스처는 `mirrorText()`를 거친다.
 
