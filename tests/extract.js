@@ -27,6 +27,13 @@ const missionsExpression = lines[missionLine].match(/const missions=(\[.*\]);\s*
 if (!missionsExpression) throw new Error('mission table could not be delimited');
 const missions = JSON.parse(missionsExpression[1]);
 
+// The controller session is a String.raw template; the page runs it after the lab bridge's classes.
+const source = lines.join('\n');
+const pilotMatch = source.match(/const pilotSession=String\.raw`([\s\S]*?)`;/);
+if (!pilotMatch) throw new Error('pilot session not found');
+const pilotHead = labBridge.split(/\n+spec=json\.loads\(SCHOOL_SPEC\)/)[0];
+
+fs.writeFileSync(path.join(outDir, 'pilot_session.py'), pilotHead + '\n' + pilotMatch[1]);
 fs.writeFileSync(path.join(outDir, 'grid_bridge.py'), pythonBridge);
 fs.writeFileSync(path.join(outDir, 'lab_bridge.py'), labBridge);
 fs.writeFileSync(path.join(outDir, 'missions.json'), JSON.stringify(missions, null, 1));

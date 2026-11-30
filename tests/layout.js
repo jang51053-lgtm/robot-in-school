@@ -37,7 +37,7 @@ const viewports = [
     await page.evaluate(() => {
       if (!developerMode) toggleDeveloperMode();
       if (!$('schoolChooser').hidden) closeSchoolChooser();
-      enterMission(17);
+      enterMission(30);
     });
     await new Promise(resolve => setTimeout(resolve, 550));
     const report = await page.evaluate(() => {

@@ -11,6 +11,7 @@ HERE = pathlib.Path(__file__).parent / 'extracted'
 MISSIONS = json.loads((HERE / 'missions.json').read_text())
 GRID_BRIDGE = (HERE / 'grid_bridge.py').read_text()
 LAB_BRIDGE = (HERE / 'lab_bridge.py').read_text()
+PILOT_SESSION = (HERE / 'pilot_session.py').read_text()
 
 
 def run_grid(mission, source):
@@ -51,6 +52,23 @@ def run_motor(mission, source):
     }
 
 
+def run_pilot(mission, source):
+    """Makes buttons from the sample code, then presses them as listed in pilotDemo."""
+    scope = {'DEVELOPER_RUN': False}
+    exec(compile(PILOT_SESSION, '<pilot_session>', 'exec'), scope)
+    made = json.loads(scope['_mission_define'](source, json.dumps(mission), json.dumps(mission.get('moduleUnlock', []))))
+    if made['error']:
+        return {'passed': False, 'error': made['error'], 'output': ''}
+    passed, error = False, ''
+    for name in mission['pilotDemo']:
+        if name not in made['names']:
+            return {'passed': False, 'error': f'button not made: {name}', 'output': ''}
+        result = json.loads(scope['_mission_press'](name))
+        error = error or result['error']
+        passed = passed or result['passed']
+    return {'passed': passed, 'error': error, 'output': ''}
+
+
 def main():
     only = {int(value) for value in sys.argv[1:] if value.isdigit()}
     failures = []
@@ -58,7 +76,7 @@ def main():
         if only and mission['id'] not in only:
             continue
         source = mission['code']
-        runner = run_grid if mission['mode'] == 'grid' else run_motor
+        runner = run_grid if mission['mode'] == 'grid' else run_pilot if mission.get('pilotDemo') else run_motor
         try:
             result = runner(mission, source)
         except Exception as exc:  # noqa: BLE001 - harness reports, never crashes
