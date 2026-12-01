@@ -43,6 +43,7 @@ const shots = [
   { name: 'm37-motor-charge', size: [1440, 900], mission: 36 },
   { name: 'm42-motor-signs', size: [1440, 900], mission: 41 },
   { name: 'm49-motor-sort', size: [1440, 900], mission: 48 },
+  { name: 'm51-school-life', size: [1440, 900], mission: 50 },
   { name: 'lab-free', size: [1440, 900], lab: true },
   { name: 'chooser', size: [1440, 900], chooser: true },
   { name: 'ipad-land-m31', size: [1024, 768], mission: 30 },
