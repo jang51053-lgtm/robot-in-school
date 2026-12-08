@@ -60,10 +60,12 @@ def run_pilot(mission, source):
     if made['error']:
         return {'passed': False, 'error': made['error'], 'output': ''}
     passed, error = False, ''
-    for name in mission['pilotDemo']:
+    # A step is a button name, or [name, seconds held] for buttons that take the time held.
+    for step in mission['pilotDemo']:
+        name, held = (step, 1) if isinstance(step, str) else step
         if name not in made['names']:
             return {'passed': False, 'error': f'button not made: {name}', 'output': ''}
-        result = json.loads(scope['_mission_press'](name))
+        result = json.loads(scope['_mission_press'](name, held))
         error = error or result['error']
         passed = passed or result['passed']
     return {'passed': passed, 'error': error, 'output': ''}
