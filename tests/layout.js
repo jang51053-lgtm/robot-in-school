@@ -60,6 +60,18 @@ const viewports = [
       };
     });
     console.log(`${label.padEnd(20)} clipped=${JSON.stringify(report.clipped)} rightOverflow=${report.rightOverflow}px pageOverflow=${report.pageOverflow}px wide=${JSON.stringify(report.wide)}\n    panel=${report.panel} parts=${report.parts.join(' ')}`);
+    // The robot lesson and the mission map have to fit as well.
+    const lessonClip = await page.evaluate(() => {
+      toggleDeveloperMode();
+      startChosenStage(14);
+      const low = ['lessonGo', 'lessonTrack'].filter(id => $(id).getBoundingClientRect().bottom > window.innerHeight + 1);
+      openSchoolChooser();
+      chooserLevel = 3;
+      browseChapters();
+      const map = $('schoolChooser');
+      return { low, mapScroll: Math.max(0, map.scrollHeight - map.clientHeight), mapBottom: Math.round(document.querySelector('.levelMap').getBoundingClientRect().bottom - window.innerHeight) };
+    });
+    console.log(`    lesson clipped=${JSON.stringify(lessonClip.low)} map past window=${lessonClip.mapBottom}px`);
     await page.close();
   }
   await browser.close();

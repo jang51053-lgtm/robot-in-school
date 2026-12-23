@@ -22,8 +22,8 @@
 | 영역 | 찾는 법 | 하는 일 |
 |---|---|---|
 | 제목 화면 | `#titleScreen`, `openTitle()`, `titleActions` | 첫 화면. 시작하기·이어하기·로봇 소개·샌드박스 |
-| 미션 데이터 | `const missions=[...]` (한 줄짜리 큰 JSON) | 52개 미션. `mode`가 `grid`(1~12) 또는 `motor`(13~52). `id`는 순서(1부터)와 같아야 한다(진도·배지가 `id-1`을 씀). 추가 필드: `controllerStart`(편집기에 내 조종기를 미리 채움), `starter`(수리 미션의 고장 난 시작 코드), `pilotDemo`(테스트가 누를 버튼 순서. `["앞", 2]`처럼 쓰면 2초 누른 것), `noPilot`(⑥ 미션: 조종 모드·조종기 공방을 숨김) |
-| 아이용 목표 | `const kidGoals` | 미션별 한 문장 목표. 화면의 🎯 목표 |
+| 미션 데이터 | `const missions=[...]` (한 줄짜리 큰 JSON) | 52개 미션. `mode`가 `grid`(1~12) 또는 `motor`(13~52). `id`는 순서(1부터)와 같아야 한다(진도·배지가 `id-1`을 씀). 추가 필드: `controllerStart`(편집기에 내 조종기를 미리 채움), `starter`(수리 미션의 고장 난 시작 코드), `pilotDemo`(테스트가 누를 버튼 순서. `["앞", 2]`처럼 쓰면 2초 누른 것), `noPilot`(50~52 표시용. 조종은 이제 중급에서만 나온다) |
+| 아이용 목표 | `const kidGoals` | 미션별 한 문장 목표. 화면의 목표 |
 | 격자 판정 | `const pythonBridge` | 7×7 칸 이동 시뮬레이션 + 판정 (Python 문자열) |
 | 모터 판정 | `const labBridge` | mm 단위 바퀴·센서·카메라·AI 시뮬레이션 + 판정 (Python 문자열) |
 | 공통 판정 | `const schoolGrading`, `_campus_grade` | `review` 조건을 검사 |
@@ -33,8 +33,9 @@
 | 격자 방 | `buildSchoolScene`, `sceneStyles` | 1~12번 미션의 방과 팔레트 |
 | 로봇 모델 | `labRobot`, `labHead`, `labArms`, `labWheels` | 바퀴 2개·팔·집게·LED 얼굴 |
 | 로봇 연기 | `updateRobotMotion`, `setRobotMood`, `playGesture` | 가감속 기울임·호흡·깜빡임·표정·몸짓 |
-| 조종 모드 | `pilotSession`, `pilot`, `#pilotBar` | 로봇 실험실과 모터 미션(13~49, ⑥의 `noPilot` 미션 제외). `controller.bind`로 연결한 함수가 버튼이 된다. **버튼 함수가 입력값을 하나 받으면(`def 앞으로(시간):`) 꾹 눌렀다 뗀 시간(초, 0.1~4)이 그 값으로 들어가고(⏱ 버튼, 누르는 동안 게이지), 입력값이 없으면 누를 때 한 번 실행한다.** 길게 눌러 반복하는 방식은 없앴다. 손가락 압력은 iPad에서 값이 나오지 않아 쓰지 않는다. 카메라가 주 화면. 실험실은 `labFrame` 기준으로 상태를 되돌리고, 미션은 출발선부터의 도전 기록을 `_school_grade`로 판정(`variants` 미션은 연습만, 부딪히면 초기화해야 성공). `controllerStart` 미션은 15번에서 저장한 내 조종기(`myControllerKey`)를 조종 모드에 들어갈 때 자동으로 넣는다(편집기에는 채우지 않음). 실험 실행은 코드가 버튼 정의(`def` + `controller.bind`)뿐일 때만 버튼 만들기로 바뀌고(`pilotButtonsOnly`), 그 밖의 코드는 그대로 실행한다. 이때 labBridge의 `_ControllerStub`이 bind를 기록만 한다 |
-| 조종기 공방 | `#workshop`, `ws`, `wsParse`, `wsSource`, `wsOpen` | 오른쪽 패널 위에 뜨는 조종기 그림. ① 버튼 고르기 → ② 누르면 할 일 채우기(⏱ 누른 시간 받기 체크) → ③ 조종기에 넣기 → ④ 로봇 화면 아래 버튼으로 조종. 꾸미기(그림·색)와 공방 안 조종하기 모드는 없앴다. ② 미션은 `review.binds`에 있는 버튼만 보여 주고, `controllerStart` 미션은 새 버튼만 만든다. 예전 코드의 `# 조종기 모양:` 주석은 읽고 버린다 |
+| 조종 모드 | `pilotSession`, `pilot`, `#pilotBar` | 로봇 실험실과 중급 미션(13~28, `pilotPlace`). 고급은 코드로만 푼다. 작은 지도는 로봇을 따라다닌다(`pilotMapFollow`). `controller.bind`로 연결한 함수가 버튼이 된다. **버튼 함수가 입력값을 하나 받으면(`def 앞으로(시간):`) 꾹 눌렀다 뗀 시간(초, 0.1~4)이 그 값으로 들어가고(⏱ 버튼, 누르는 동안 게이지), 입력값이 없으면 누를 때 한 번 실행한다.** 길게 눌러 반복하는 방식은 없앴다. 손가락 압력은 iPad에서 값이 나오지 않아 쓰지 않는다. 카메라가 주 화면. 실험실은 `labFrame` 기준으로 상태를 되돌리고, 미션은 출발선부터의 도전 기록을 `_school_grade`로 판정(부딪히면 초기화해야 성공). 앞에서 만든 버튼(`myControllerKey`)은 자동으로 들어 있다. 실험 실행은 코드가 버튼 정의(`def` + `controller.bind`)뿐일 때만 버튼 만들기로 바뀌고(`pilotButtonsOnly`), 그 밖의 코드는 그대로 실행한다. 이때 labBridge의 `_ControllerStub`이 bind를 기록만 한다 |
+| 로봇 수업 | `lessonPlan`, `lesson`, `lessonRender`, `lessonDrive`, `_lesson_probe` | 중급(13~28) 미션의 오른쪽 패널. 로봇이 버튼 하나를 한 걸음씩 가르친다: 눌러서 시간 재기(`press`) → 숫자를 골라 실제로 움직여 보기(`try`) → 빈칸 채워 파이썬으로 적기(`code`) → 버튼에 잇기(`bind`) → 로봇 카메라로 보며 조종. `code`의 `[ ]`가 빈칸이고 `extra`는 섞어 넣는 틀린 조각. 답은 글자가 아니라 듣기만 하는 가짜 로봇(`_LessonRobot`)에 1초·2초 눌러 본 결과로 확인하고(`check`), 틀리면 무슨 일이 일어났는지만 말한다. 완성한 버튼은 편집기에 일반 코드로 들어가고 `keepButtons`가 다음 미션으로 넘긴다. 앞 미션을 건너뛰면 `myControllerCode`가 기본 버튼을 채운다 |
+| 단계 | `schoolLevels`, `missionLevel`, `levelStarts`, `browseChapters` | 초급·중급·고급과 미션 지도(노선도). 각 단계의 첫 미션(1, 13, 29)은 처음부터 열려 있다 |
 | 로봇 말 | `robotSay`, `chatterLine`, `updateChatter` | 말풍선, 혼잣말(미션당 최대 3번, 끌 수 있음) |
 | 실행 결과 | `reportRunLines`, `markLine`, `friendlyError` | 멈춘 줄 표시와 쉬운 오류 설명 |
 | 진도 저장 | `progressKey`, `checkpointKey`, `resumeIndex()`, `legacyRemap` | localStorage(v3). v2(40개 시절) 기록은 `legacyRemap`으로 새 번호에 옮긴다. 완성한 조종기는 `myControllerKey`에 저장 |
@@ -43,12 +44,11 @@
 
 | 단계 | 장 | 미션 | 성격 |
 |---|---|---|---|
-| ① 기초 파이썬 | 1~3 | 1~12 | 격자, 코드만 |
-| ② 조종기 코딩 | 4 | 13~15 | `def` + `controller.bind`로 버튼 만들기. 13번에서 `def 앞으로(시간): robot.move(250 * 시간)`으로 "누른 시간 = 함수의 입력값"을 배운다(1초에 250mm, 로봇 실제 속도와 같음). 도는·집는 버튼은 입력값 없이. `review.binds`가 요구한 버튼을 검사하고, 버튼을 눌러 풀어야 한다. 15번을 깨면 그 코드가 '내 조종기'로 저장 |
-| ③ 조종기 운용 | 5~6 | 16~28 | `controllerStart`: 내 조종기가 조종 모드에 자동으로 들어 있고, 편집기는 비어 있다. 뒤로 갈수록 반복·왕복이 늘어 귀찮아지게(21 체육관 순찰, 25 상자 세 개) |
-| ④ 자동화·수리 | 7~9 | 29~45 | 센서 코딩(29 거리, 30 거리로 긴 복도, 38 바닥 색, 39 배터리, 42~45 카메라)과 수리(33, 41: `starter`의 버그 고치기). `variants`가 있는 미션은 조종으로는 판정하지 않는다 |
-| ⑤ AI | 10 | 46~49 | 학습·분류 |
-| ⑥ 학교생활 | 11 | 50~52 | 조종기 없이 코드만(`noPilot`). 앞 단계를 묶은 종합 임무이고, 모두 `variants`로 상황이 바뀐다. 50 등교 순찰(학생 있음·빠름·없음), 51 설비 점검 + 바닥 색 충전 + 배터리 조건(`chargeBelow`: 충전기에 도킹한 뒤 잰 배터리가 기준보다 낮을 때만 충전해야 함), 52 분실물 AI 분류·운반·보고. 52번까지 모두 깨면 졸업장(`showGraduation`)이 뜨고 제목 화면에 🎓 표시 |
+| 초급 | 1~3 | 1~12 | 격자 위에서 코드만. 순서, 반복, 조건 |
+| 중급 | 4~6 | 13~28 | 로봇 수업으로 조종기 버튼을 코딩하고, 로봇 카메라로 보며 조종해서 푼다. 13은 자세한 안내(시간 → 거리 → 함수 → 버튼), 14는 짧게, 15는 직접 쓰기. 16부터는 새 버튼이 필요한 미션만 짧은 수업이 있고 21·23·25·28은 바로 조종. `review.binds`는 13~15에서 만든 버튼을 검사한다 |
+| 고급 | 7~11 | 29~52 | 센서(29~45, 33·41은 `starter`의 버그 고치기), AI(46~49), 종합 임무(50~52). `variants`로 상황이 바뀌므로 코드로만 푼다. 52개를 모두 깨면 졸업장(`showGraduation`) |
+
+화면 색은 제목 그림을 따른다: 하늘색 바탕, 흰 패널, 회청색 테두리, 노란 LED. 어두운 화면은 편집기·콘솔·로봇 얼굴뿐이다. 단계 색은 `--level`(초록·파랑·주황). 그라데이션 장식, 빛 번짐, 이모지 아이콘은 쓰지 않는다. 새 화면 규칙은 CSS의 "학교 화면" 구역에 있다.
 
 시작방 안에서 끝나는 미션: 13, 14, 15, 16, 23, 27, 29, 31, 42, 44, 46, 47. 나머지 모터 미션은 문 너머까지 간다. 문 밖 경로는 길어도 괜찮다(조종 모드로 갈 수 있으므로). 바닥 글씨(`campusFloorLabel`)는 글자 비율대로 판 크기를 정하므로 `width`는 최대 폭일 뿐이다.
 
@@ -73,6 +73,7 @@ npm install          # three, pyodide, puppeteer (처음 한 번)
 npm test             # 52개 미션 판정 (브라우저 필요 없음, 빠름). pilotDemo가 있는 미션은 버튼을 만들고 눌러서 판정
 npm run test:flow    # 제목 화면 메뉴 → 미션 → 실패/성공 → 이어하기 흐름
 npm run test:layout  # 5개 화면 크기에서 버튼·콘솔이 잘리는지
+npm run test:lesson  # 중급 16개: 로봇 수업을 끝까지 따라 하고 만든 버튼으로 조종해 성공하는지
 npm run test:chatter # 혼잣말·토글
 npm run shots        # 주요 화면 스크린샷 → tests/shots/
 ```
