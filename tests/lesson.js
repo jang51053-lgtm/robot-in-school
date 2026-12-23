@@ -1,5 +1,5 @@
-// 중급(13~28): goes through every robot lesson with the on-screen tiles, then drives each mission
-// with the buttons that were just made and checks that it is judged as cleared.
+// 중급(13~28): walks through the explained lessons of 13~15, then clears every mission with the buttons.
+// From 16 the sticks of the 3D controller are held in 0.1 s slices, exactly as in the game.
 const fs=require('fs'),http=require('http'),path=require('path'),puppeteer=require('puppeteer');
 const runDir=path.join(__dirname,'.run');
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm','.json':'application/json','.zip':'application/zip'};
@@ -30,20 +30,34 @@ const demo=await p.evaluate(()=>missions.slice(12,28).map(m=>{
 for(const [id,steps] of demo){
  await p.evaluate(i=>{startChosenStage(i)},id-1);
  if(await p.evaluate(()=>mission)!==id-1){failed++;console.log(id,'LOCKED');continue;}
- let guard=0;
- while(!(await p.evaluate(()=>lesson.driving))&&guard++<20){
-  const k=await p.evaluate(()=>lessonStep().kind);
-  if(k==='press')await p.evaluate(()=>lessonAdvance());
-  else if(k==='try'){await p.evaluate(()=>{const st=lessonStep();const w=st.want??st.options.at(-1)[0];[...document.querySelectorAll('.lessonPicks button')][st.options.findIndex(o=>o[0]===w)].click();});
-   await p.waitForFunction(()=>lesson.trying&&!pilot.making,{timeout:60000});
-   for(let n=0;n<(await p.evaluate(()=>lessonStep().presses??1));n++){await p.evaluate(()=>{resetMap();return pilotGo(lessonNow().label,lessonStep().timed?1:null)});}
-   const rd=await p.evaluate(()=>[lesson.ready,$('lessonSum').textContent]);if(!rd[0])console.log(id,'TRY NOT READY',rd);await p.click('#lessonGo');}
-  else {await p.evaluate(()=>{const a=[...lessonFill(lessonStep().code,lessonNow(),lesson.picked).matchAll(/\[([^\]]*)\]/g)].map(m=>m[1]);for(const w of a)[...document.querySelectorAll('.lessonTiles button')].find(b=>b.textContent===w).click();});
-   const was=await p.evaluate(()=>lesson.at+'.'+lesson.step);await p.click('#lessonGo');await wait(500);
-   if(await p.evaluate(w=>!lesson.driving&&lesson.at+'.'+lesson.step===w,was)){console.log(id,'STUCK',await p.evaluate(()=>$('lessonSay').textContent));break;}}
+ const remoteOn=id>=16;
+ if(remoteOn){
+  await p.waitForFunction(()=>remote.on&&!pilot.making&&pilot.names.length,{timeout:30000}).catch(()=>console.log(id,'no controller'));
+  await p.evaluate(()=>{$('remoteCard').hidden=true;});
+ }else{
+  let guard=0;
+  while(!(await p.evaluate(()=>lesson.driving))&&guard++<20){
+   const at=await p.evaluate(()=>[lesson.at,lesson.step,lessonStep().kind,Boolean(lessonStep().run),Boolean(lessonNow().timed)]);
+   if(at[2]==='press')for(const ms of [300,900]){const r=await p.evaluate(()=>{const b=document.querySelector('.lessonPad').getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]});await p.mouse.move(...r);await p.mouse.down();await wait(ms);await p.mouse.up();}
+   if(at[3]){
+    await p.waitForFunction(()=>lesson.trying&&!pilot.making,{timeout:60000});
+    await p.evaluate(timed=>pilotGo(lessonNow().label,timed?1:null),at[4]);
+    const sum=await p.evaluate(()=>$('lessonSum').textContent);if(/그대로/.test(sum)&&!/집기|놓기/.test(await p.evaluate(()=>lessonNow().label))){failed++;console.log(id,'NOTHING MOVED',sum);}
+   }
+   if(await p.evaluate(()=>$('lessonGo').disabled)){failed++;console.log(id,'STUCK',at);break;}
+   await p.click('#lessonGo');
+  }
+  await p.waitForFunction(()=>lesson.driving&&!pilot.making&&pilot.names.length,{timeout:30000}).catch(()=>console.log(id,'no buttons'));
  }
- await p.waitForFunction(()=>lesson.driving&&!pilot.making&&pilot.names.length,{timeout:30000}).catch(()=>console.log(id,'no buttons'));
- const res=await p.evaluate(async steps=>{const real=window.setTimeout;const miss=steps.filter(([n])=>!pilot.names.includes(n)).map(x=>x[0]);const o=playLabFrame;playLabFrame=async f=>{renderLabFrame(f)};for(const [n,s] of steps){if(lesson.won)break;await pilotGo(n,s);}playLabFrame=o;return {won:lesson.won,miss,note:$('pilotNote').textContent,read:$('pilotReadout').textContent,names:pilot.names.join(),done:completed.has(mission)}},steps);
+ const res=await p.evaluate(async([steps,remoteOn])=>{
+  const miss=steps.filter(([n])=>!pilot.names.includes(n)).map(x=>x[0]),play=playLabFrame,glide=remoteGlide;
+  const won=()=>remoteOn?remote.won:lesson.won;
+  playLabFrame=async f=>{renderLabFrame(f)};
+  let left=0;remoteGlide=async(a,f)=>{renderLabFrame(f);if(--left<=0)pilot.held=null;};
+  for(const [n,s] of steps){if(won())break;if(remoteOn&&s){left=Math.round(s*10);await remoteHold(n);}else await pilotGo(n,s);}
+  playLabFrame=play;remoteGlide=glide;
+  return {won:won(),miss,note:$('pilotNote').textContent,read:$('pilotReadout').textContent,names:pilot.names.join(),at:[labFrame.x,labFrame.y,labFrame.heading],done:completed.has(mission)};
+ },[steps,remoteOn]);
  if(!res.won)failed++;
  console.log(id,res.won?'ok':'FAIL '+JSON.stringify(res));
 }

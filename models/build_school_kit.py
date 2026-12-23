@@ -729,9 +729,15 @@ def make_students():
     k.done()
 
 
-for make in (make_desk, make_teacher_desk, make_board, make_cubby, make_shelf, make_bench, make_read_table,
-             make_dining_table, make_work_table, make_counter, make_hoop, make_locker, make_bookcase, make_planter,
-             make_gymbox, make_cabinet, make_display, make_rack, make_shoerack, make_building, make_students):
+MAKERS = [make_desk, make_teacher_desk, make_board, make_cubby, make_shelf, make_bench, make_read_table,
+          make_dining_table, make_work_table, make_counter, make_hoop, make_locker, make_bookcase, make_planter,
+          make_gymbox, make_cabinet, make_display, make_rack, make_shoerack, make_building, make_students]
+# 로봇·로봇팔, 장소와 학교 물건은 따로 적어 두었다.
+for more in ('kit_robot.py', 'kit_places.py', 'kit_remote.py'):
+    path = os.path.join(OUT, more)
+    if os.path.exists(path):
+        exec(compile(open(path, encoding='utf-8').read(), path, 'exec'), globals())
+for make in MAKERS:
     make()
 
 # ------------------------------------------------------------------ export
@@ -750,7 +756,7 @@ print('models', len(KITS), 'tris', total)
 # Lay the kit out in rows so it can be looked at (positions are for viewing only; exports above sit at the origin).
 x = y = row = 0
 for o in KITS:
-    if o.name.startswith('char_'):
+    if o.name.startswith(('char_body', 'char_leg', 'char_arm', 'bot_', 'arm_', 'rc_')):
         continue
     w, d = o.dimensions.x, o.dimensions.y
     if x + w > 17:
