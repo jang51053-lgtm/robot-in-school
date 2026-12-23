@@ -28,7 +28,8 @@
 | 모터 판정 | `const labBridge` | mm 단위 바퀴·센서·카메라·AI 시뮬레이션 + 판정 (Python 문자열) |
 | 공통 판정 | `const schoolGrading`, `_campus_grade` | `review` 조건을 검사 |
 | 캠퍼스 맵 | `buildCampusLayout`, `campusShell`, `campusFittings`, `campusWall` | 모터 미션의 방 8종 + 실험실 |
-| 바깥 건물 | `makeExterior`, `drawConnectedRooms`, `furnish`, `frameSchoolView` | 미션의 `campus.exterior`로 외벽·출입구·주변 방을 그림(13~52). 로봇은 시작방 + 문(`door`) + 문 너머 `hall`·`lobby`·`seats`·`court` 방까지 다닐 수 있다(`_campus_layout`, labBridge 안). 벤치·농구대는 장애물로 함께 계산한다. 교실·도서관·급식실 같은 가구 많은 방은 배경이라 들어갈 수 없다. JS 그림과 Python 판정이 같은 계산을 따로 하므로, 방 배치나 `furnish`를 바꾸면 `_campus_layout`도 맞춘다. 미션 `walls`는 어디에 두든 그 맵 모양의 사물함·책꽂이·화단으로 그려지고 장애물이 된다 |
+| 학교 모델(Blender) | `schoolKitData`(자동 생성, 약 360KB 한 줄), `schoolKit`, `KitBatch`, `kitModel` | 문 너머 방의 바닥·벽·가구, 미션 장애물(`campusWallModels`), 학생(`studentLooks`)의 모델. 한 건물의 모델을 한 덩어리로 합쳐 그린다. 아래 "학교 모델 고치기" 참고 |
+| 바깥 건물 | `makeExterior`, `drawConnectedRooms`, `furnish`, `dressWall`, `frameSchoolView` | 미션의 `campus.exterior`로 외벽·출입구·주변 방을 그림(13~52). 로봇은 시작방 + 문(`door`) + 문 너머 `hall`·`lobby`·`seats`·`court` 방까지 다닐 수 있다(`_campus_layout`, labBridge 안). 벤치·농구대는 장애물로 함께 계산한다. 교실·도서관·급식실 같은 가구 많은 방은 배경이라 들어갈 수 없다. JS 그림과 Python 판정이 같은 계산을 따로 하므로, 방 배치나 `furnish`를 바꾸면 `_campus_layout`도 맞춘다. 미션 `walls`는 어디에 두든 그 맵 모양의 사물함·책꽂이·화단으로 그려지고 장애물이 된다 |
 | 격자 방 | `buildSchoolScene`, `sceneStyles` | 1~12번 미션의 방과 팔레트 |
 | 로봇 모델 | `labRobot`, `labHead`, `labArms`, `labWheels` | 바퀴 2개·팔·집게·LED 얼굴 |
 | 로봇 연기 | `updateRobotMotion`, `setRobotMood`, `playGesture` | 가감속 기울임·호흡·깜빡임·표정·몸짓 |
@@ -56,6 +57,14 @@
 좌우 방향: `scene.scale.x=-1`로 3D 장면을 뒤집어야 시뮬레이터의 왼쪽·오른쪽이 화면과 맞는다. 장면 밖의 것(카메라 위치·시선, 화면 위 말풍선 좌표)은 x 부호를 직접 뒤집고, 글자가 있는 텍스처는 `mirrorText()`를 거친다.
 
 Python 브리지 문자열은 `\n`이 이스케이프된 상태로 들어 있다. 고칠 때는 실제 줄바꿈이 아니라 `\n`을 써야 하고, 고친 뒤 반드시 `npm test`.
+
+## 학교 모델 고치기 (Blender)
+
+- `models/build_school_kit.py`가 모델 30개를 만든다. Blender에서 실행하면 `models/*.glb`와 `models/school_kit.blend`를 저장한다. 그다음 `node models/pack.js`가 `index.html`의 `schoolKitData` 줄을 새로 쓴다. 게임은 `models/` 폴더 없이 `index.html`만으로 돌아간다.
+- 1 Blender 단위 = 1칸(250mm). 재질 이름은 `이름#색`이고 `accent`·`main`·`uniform`·`skin`·`hair` 같은 이름은 게임에서 색을 바꿔 넣는다.
+- 손으로 고친 GLB도 같은 이름과 재질 이름 규칙(GLB 하나에 메시 하나)을 지키면 `pack.js`로 넣을 수 있다. 단, 스크립트를 다시 실행하면 덮어쓴다.
+- 장애물 모델(`wall_*`)은 1칸 안에, 벤치·농구대는 `_campus_layout`의 장애물 크기에 맞춘다. 카메라에서 먼 쪽 벽만 높게 세운다.
+- 시작방의 바닥 격자·벽과 1~12번 방은 코드로 그린 그대로다.
 
 ## 테스트
 
