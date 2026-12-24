@@ -39,6 +39,7 @@
 | 조종기 편집(16~28) | `kit`, `kitBox`, `kitSaved`, `kitSave`, `kitTunes`, `greetings`, `_mission_rebind` | 한 번 만든 버튼은 버튼 상자에 남고, 스틱 네 개 말고 여덟 개까지 조종기에 켤 수 있다. 이번 미션에 꼭 필요한 버튼은 늘 켜진다. 숫자는 막대, `print`의 말은 글자 칸으로 고치고 코드도 함께 바뀐다. 저장해도 로봇 위치와 옮긴 물건은 그대로다. 개발자 모드에서 고친 버튼은 따로 저장한다. `robot.bow`는 조종기에서만 쓰는 보여 주기용 명령 |
 | 학교 사람들과 대화 | `schoolFolk`, `schoolRounds`, `schoolTalk`, `folkStep`, `talkOpen`, `folkSay` | 16~28번에 적용(29번부터는 센서 미션의 `walkers`만). `schoolFolk`는 인물(이름·모델·색), `schoolRounds`는 미션별 자리와 동선(mm)과 만났을 때 한마디(`then`은 시작 대화 뒤 먼저 가서 기다릴 길), `schoolTalk`는 시작(`open`)·성공(`done`) 대화. 사람은 그림일 뿐이라 채점과 상관없고 로봇이 오면 비켜 준다(센서 미션의 `walkers`와 다름). 말투: 어른은 "로봇 씨"라고 부르고 존댓말, 로봇은 어른에게 존댓말·아이에게 반말. 선택지는 반응만 바뀌고 틀린 답이 없다 |
 | 센서 작업대(29~52) | `bench`, `benchPlan`, `benchSensors`, `benchRun`, `benchResult`, `benchChart`, `benchFollow` | 센서 달기 → 코드 맞추기 → 시뮬레이션(센서 값 그래프) → 값 고치기. 비계는 점점 줄어든다: `slots`에 `range`(막대)만 → `picks`(고르기) 추가 → `outline`(편집기에 순서 주석만). 처음 값(`from`)은 **일부러 실패하는 값**이고, 실패하면 센서 값과 생각할 질문(`think`)만 알려 주고 맞는 값은 말하지 않는다. 맞는 값은 `tests/bench.js`에만 있다. 33·37·40·41은 작업대 없이 편집기로 푼다 |
+| 패드 입력 | `plainPython`, `cleanEditor`, `typeKey`, `#codeKeys`, `.touchPad` | 패드 자판이 넣는 닮은꼴 글자(`“ ” ‘ ’`, 전각 기호)를 파이썬 글자로 바꾼다. 글자 수가 그대로라 커서가 밀리지 않고, 문자열 속 글과 주석은 건드리지 않는다. 터치 기기에서만 편집기 위에 기호 버튼 줄이 나온다. 안드로이드는 keydown 값이 안 나와서 `beforeinput`으로 괄호 짝과 자동 들여쓰기를 처리한다 |
 | 단계 | `schoolLevels`, `missionLevel`, `levelStarts`, `browseChapters` | 초급·중급·고급과 미션 지도(노선도). 각 단계의 첫 미션(1, 13, 29)은 처음부터 열려 있다 |
 | 로봇 말 | `robotSay`, `chatterLine`, `updateChatter` | 말풍선, 혼잣말(미션당 최대 3번, 끌 수 있음) |
 | 실행 결과 | `reportRunLines`, `markLine`, `friendlyError` | 멈춘 줄 표시와 쉬운 오류 설명 |
@@ -79,6 +80,7 @@ npm run test:flow    # 제목 화면 메뉴 → 미션 → 실패/성공 → 이
 npm run test:layout  # 5개 화면 크기에서 버튼·콘솔이 잘리는지
 npm run test:lesson  # 중급 16개: 13~15 조립 수업을 끝까지 넘기고, 16부터는 입체 조종기 스틱(0.1초 조각)으로 성공하는지, 글자와 3D 버튼 자리가 맞는지
 npm run test:bench   # 고급 센서 작업대: 센서 달기, 처음 값으로 실패, 맞는 값으로 성공, 화면 크기
+npm run test:touch   # 패드 입력: 둥근 따옴표 바꾸기, 기호 버튼 줄, 패드 화면 크기(흉내 낸 터치라 실제 기기 확인은 따로)
 npm run test:chatter # 혼잣말·토글
 npm run shots        # 주요 화면 스크린샷 → tests/shots/
 ```
@@ -94,11 +96,10 @@ GitHub Actions(`.github/workflows/test.yml`)가 올릴 때마다 판정 검사�
 ## 다음 할 일 (우선순위 순)
 
 1. **오프라인 시연판** — `offline/` 폴더에 `index.html` + three.js + Pyodide 핵심 파일(약 15MB) + `시작하기.bat`(윈도우 기본 PowerShell의 `HttpListener`로 로컬 서버를 켜고 브라우저를 여는 실행기). Pyodide는 file://로 열면 fetch가 막혀서 로컬 서버가 꼭 필요하다. 인터넷 없는 연수장·교실에서 USB로 시연하는 용도.
-2. **iPad 입력 문제** — iPad는 `"`를 `“ ”`로, `'`를 `‘ ’`로 바꾼다. 검사·실행 전에 둥근 따옴표를 곧은 따옴표로 바꾸기. 편집기 아래에 `robot.` `()` `:` `"` 들여쓰기 같은 기호 버튼 줄 추가.
-3. **개발자 모드 잠금** — 지금은 제목 화면의 "교사용" 버튼을 누르면 누구나 모든 미션이 열린다. 교사 비밀번호(간단한 숫자)로 잠그기.
-4. **판정 안내 다듬기** — 결과는 맞았지만 요구한 방법(예: 반복문)을 안 쓴 경우를 구분해서 "결과는 맞았어! 이번엔 반복문 연습이야"처럼 알려 주기. `_campus_grade`가 어느 조건에서 떨어졌는지 돌려주게 바꿔야 한다.
-5. **스파이크 모드** — 16~36번 미션을 LEGO SPIKE Prime 3 문법(`import motor_pair`, `from hub import port`, `async def main()`, `await`, `runloop.run(main())`)으로 풀 수 있게. 시뮬레이터가 그 API를 흉내 낸다. 예: `motor_pair.move_tank_for_time(pair, 왼쪽속도, 오른쪽속도, ms)` ↔ `robot.drive(왼쪽, 오른쪽, ms)`, `distance_sensor.distance(port.X)`는 물체가 없으면 `-1`.
-6. **AI 챕터 10 "카메라로 알아보기"** — 학생이 로봇 카메라로 예시를 직접 모으고(`camera.features()` + 라벨) → 학습 → 잘못 알아보는 경우 확인 → 학생이면 인사, 장애물이면 피하기. 실제 웹캠·얼굴은 쓰지 않는다(개인정보).
-7. **진도 관리** — 반·번호로 입장, 교사용 진도표(누가 어느 미션에서 몇 번 실패했는지).
-8. **모터 미션이 칸 이동처럼 보이는 문제** — 모터 맵 바닥의 체크무늬를 옅게, 45° 회전·곡선이 필요한 미션 추가, 1~12번 다음에 "이제 칸이 아니라 mm로 움직여요" 전환 장면.
-9. 제목 그림(약 400KB base64)을 `assets/title.jpg`로 빼서 `index.html` 가볍게 하기(단, 오프라인판·단일 파일 배포와 충돌하지 않게 결정 후).
+2. **개발자 모드 잠금** — 지금은 제목 화면의 "교사용" 버튼을 누르면 누구나 모든 미션이 열린다. 교사 비밀번호(간단한 숫자)로 잠그기.
+3. **판정 안내 다듬기** — 결과는 맞았지만 요구한 방법(예: 반복문)을 안 쓴 경우를 구분해서 "결과는 맞았어! 이번엔 반복문 연습이야"처럼 알려 주기. `_campus_grade`가 어느 조건에서 떨어졌는지 돌려주게 바꿔야 한다.
+4. **스파이크 모드** — 16~36번 미션을 LEGO SPIKE Prime 3 문법(`import motor_pair`, `from hub import port`, `async def main()`, `await`, `runloop.run(main())`)으로 풀 수 있게. 시뮬레이터가 그 API를 흉내 낸다. 예: `motor_pair.move_tank_for_time(pair, 왼쪽속도, 오른쪽속도, ms)` ↔ `robot.drive(왼쪽, 오른쪽, ms)`, `distance_sensor.distance(port.X)`는 물체가 없으면 `-1`.
+5. **AI 챕터 10 "카메라로 알아보기"** — 학생이 로봇 카메라로 예시를 직접 모으고(`camera.features()` + 라벨) → 학습 → 잘못 알아보는 경우 확인 → 학생이면 인사, 장애물이면 피하기. 실제 웹캠·얼굴은 쓰지 않는다(개인정보).
+6. **진도 관리** — 반·번호로 입장, 교사용 진도표(누가 어느 미션에서 몇 번 실패했는지).
+7. **모터 미션이 칸 이동처럼 보이는 문제** — 모터 맵 바닥의 체크무늬를 옅게, 45° 회전·곡선이 필요한 미션 추가, 1~12번 다음에 "이제 칸이 아니라 mm로 움직여요" 전환 장면.
+8. 제목 그림(약 400KB base64)을 `assets/title.jpg`로 빼서 `index.html` 가볍게 하기(단, 오프라인판·단일 파일 배포와 충돌하지 않게 결정 후).

@@ -599,6 +599,11 @@ body.remoteOn .scenePanel.pilot #viewport{min-height:300px}
   .route li button{gap:3px}.route li span{font-size:12.5px;line-height:1.3}
 }
 @media(min-width:851px) and (max-width:1180px),(min-width:851px) and (max-height:820px){.schoolChooser{padding-block:12px}}
+.codeKeys{display:none;flex:0 0 auto;gap:3px;padding:5px 6px;background:#22313f;overflow-x:auto}
+.touchPad .codeKeys{display:flex}
+.codeKeys button{flex:1 0 auto;min-width:32px;height:42px;padding:0 2px;border:0;border-radius:7px;background:#3a4d5e;color:#fff;font:700 18px/1 ui-monospace,Consolas,monospace;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.codeKeys button:active{background:#ffcf3f;color:#17324a}
+.codeKeys .wide{padding:0 4px;white-space:pre;font:700 12px/1.25 system-ui,-apple-system,'Pretendard',sans-serif}
 </style></head><body>
 <main class="titleScreen" id="titleScreen" hidden>
   <section class="titleMenu" aria-labelledby="titleHeading">
@@ -738,10 +743,11 @@ body.remoteOn .scenePanel.pilot #viewport{min-height:300px}
   </div></div><div class="codeTop"><strong>파이썬 코드</strong><button class="mini ghostToggle" id="ghostToggle" type="button" aria-label="고스트라이팅" aria-describedby="ghostHelp" aria-pressed="true">고스트라이팅 <span aria-hidden="true">켜짐</span></button><button class="mini ghostToggle" id="lessonToggle" type="button" hidden>로봇과 버튼 만들기</button><button class="mini ghostToggle" id="benchToggle" type="button" hidden>센서 작업대</button><button class="mini ghostToggle" id="chatterToggle" type="button" aria-label="로봇 말걸기" aria-pressed="true">로봇 말걸기 <span aria-hidden="true">켜짐</span></button></div>
   <p class="srOnly" id="editorHelp">Ctrl+Space로 자동완성 목록을 열 수 있습니다. 방향키로 선택하고 Enter 또는 Tab으로 입력하세요.</p>
   <p class="srOnly" id="ghostHelp">회색 글씨는 예제 미리보기입니다. 코드 검사와 실행에는 직접 입력한 코드나 예제 코드 버튼으로 불러온 코드가 사용됩니다.</p>
+  <div class="codeKeys" id="codeKeys" role="group" aria-label="기호 넣기"></div>
   <div class="editorWrap"><div class="lineNums" id="nums" aria-hidden="true">1</div>
     <div class="codeArea">
       <pre class="ghostCode" id="ghostCode" aria-hidden="true"><span class="typedPrefix" id="ghostPrefix"></span><span id="ghostSuffix"></span></pre>
-      <textarea class="editor" id="code" spellcheck="false" aria-label="파이썬 코드" aria-describedby="ghostHelp editorHelp" aria-autocomplete="list" aria-controls="codeSuggestions"></textarea>
+      <textarea class="editor" id="code" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="파이썬 코드" aria-describedby="ghostHelp editorHelp" aria-autocomplete="list" aria-controls="codeSuggestions"></textarea>
       <div class="codeSuggestions" id="codeSuggestions" role="listbox" aria-label="Python 자동완성" hidden></div>
     </div>
   </div><div class="help" id="apiHelp"><span class="kbd">robot.move(1)</span> 전진 · <span class="kbd">robot.turn_right()</span> 회전 · <span class="kbd">robot.pick_up()</span> 집기 · <span class="kbd">robot.drop()</span> 내려놓기 · <span class="kbd">robot.front_is_clear()</span> 센서</div><div class="actions"><button class="secondary" id="hint">힌트</button><button class="secondary" id="sample">예제 코드</button><button class="secondary" id="compile">코드 검사</button><button class="primary" id="upload" disabled aria-describedby="codeGate">실행</button><button class="danger" id="stop">■ 중지</button><small id="codeGate" class="codeGate" role="status">코드 검사 후 실행할 수 있습니다.</small></div><div class="consoleHead"><strong>실행 콘솔</strong><span id="runState">대기 중</span></div><pre id="console">Python 엔진을 불러오고 있습니다. 최초 실행 시 인터넷이 필요합니다.</pre><div class="lesson" id="lesson" role="region" aria-label="로봇과 조종기 만들기" hidden>
@@ -1134,6 +1140,70 @@ function isEscaped(source,caret){
   for(let index=caret-1;index>=0&&source[index]==='\\';index--)slashes++;
   return slashes%2===1;
 }
+// Tablet keyboards swap in look-alike characters that Python cannot read (“ ” ‘ ’ （ ：).
+// Each one becomes its plain twin, one character for one, so the caret never moves.
+// Text inside a string and comments stay as the child wrote them.
+const doubleQuotes='"“”„‟″＂',singleQuotes="'‘’‚‛′＇";
+const plainSigns={'–':'-','—':'-','−':'-','×':'*','÷':'/','\u3000':' ','\u00a0':' '};
+function plainPython(source){
+  let out='',quote='',family='',width=1,curly=false;
+  for(let i=0;i<source.length;i++){
+    const char=source[i];
+    if(quote){
+      if(char==='\\'&&i+1<source.length){out+=char+source[++i];continue;}
+      if(char==='\n'&&width===1){quote='';out+=char;continue;}
+      let ends=family.includes(char)&&(width===1||[1,2].every(step=>family.includes(source[i+step]||' ')));
+      // "그는 “안녕”" keeps its inner quotes; "안녕” lost its real closing quote.
+      if(ends&&width===1&&char!==quote&&!curly){
+        const rest=source.slice(i+1).split('\n',1)[0];
+        ends=rest.split(quote).length%2===1;
+      }
+      if(!ends){out+=char;continue;}
+      out+=quote.repeat(width);i+=width-1;quote='';continue;
+    }
+    if(char==='#'||char==='＃'){
+      const stop=source.indexOf('\n',i),end=stop<0?source.length:stop;
+      out+='#'+source.slice(i+1,end);i=end-1;continue;
+    }
+    family=doubleQuotes.includes(char)?doubleQuotes:singleQuotes.includes(char)?singleQuotes:'';
+    if(family){
+      quote=family[0];curly=char!==quote;
+      width=[1,2].every(step=>family.includes(source[i+step]||' '))?3:1;
+      out+=quote.repeat(width);i+=width-1;continue;
+    }
+    const code=char.charCodeAt(0);
+    out+=plainSigns[char]??(code>=0xff01&&code<=0xff5e?String.fromCharCode(code-0xfee0):char);
+  }
+  return out;
+}
+function cleanEditor(){
+  const source=codeEditor.value,plain=plainPython(source);
+  if(plain===source)return;
+  const start=codeEditor.selectionStart,end=codeEditor.selectionEnd;
+  codeEditor.value=plain;
+  codeEditor.setSelectionRange(start,end);
+  updateNums();
+  invalidate();
+}
+// Puts one character in as if it were typed: brackets and quotes come in pairs, Enter keeps the indent.
+function typeKey(key){
+  let done=false;
+  editorKeydown({key,preventDefault(){done=true;}});
+  if(done)return;
+  const start=codeEditor.selectionStart;
+  applyEditorChange(start,codeEditor.selectionEnd,key,start+key.length);
+  refreshSuggestions();
+}
+function shiftLines(back){
+  const source=codeEditor.value,start=codeEditor.selectionStart,end=codeEditor.selectionEnd;
+  const from=source.lastIndexOf('\n',start-1)+1,stop=source.indexOf('\n',end),to=stop<0?source.length:stop;
+  const lines=source.slice(from,to).split('\n');
+  const moved=lines.map(line=>back?line.replace(/^ {1,4}/,''):'    '+line);
+  const first=moved[0].length-lines[0].length,all=moved.join('\n').length-(to-from);
+  if(!all)return;
+  const head=Math.max(from,start+first);
+  applyEditorChange(from,to,moved.join('\n'),head,Math.max(head,end+all));
+}
 function editorKeydown(event){
   if(event.isComposing||event.keyCode===229||applyingEditorChange)return;
   const key=event.key;
@@ -1205,16 +1275,41 @@ function editorKeydown(event){
 codeEditor.addEventListener('scroll',()=>{syncGhostScroll();closeSuggestions();});
 codeEditor.addEventListener('input',event=>{
   if(applyingEditorChange)return;
+  if(!event.isComposing)cleanEditor();
   updateNums();
   invalidate();
   if(event.isComposing)closeSuggestions();
   else refreshSuggestions();
 });
+// Android keyboards send no usable keydown, and iPad sends curly quotes: both show up here first.
+codeEditor.addEventListener('beforeinput',event=>{
+  if(applyingEditorChange||event.isComposing||!event.cancelable)return;
+  const key=event.inputType==='insertLineBreak'?'Enter':event.inputType==='insertText'&&event.data?.length===1?plainPython(event.data):'';
+  if(key!=='Enter'&&!Object.hasOwn(editorPairs,key)&&!(key&&')]}'.includes(key)))return;
+  let done=false;
+  editorKeydown({key,preventDefault(){done=true;}});
+  if(done){event.preventDefault();return;}
+  if(key!=='Enter'&&key!==event.data&&!pythonPrefix(codeEditor.value,codeEditor.selectionStart).comment){event.preventDefault();typeKey(key);}
+});
+if(navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches)document.documentElement.classList.add('touchPad');
+for(const [face,name,act] of [
+  ['들여\n쓰기','한 단계 들여쓰기',()=>shiftLines(false)],['내어\n쓰기','한 단계 내어쓰기',()=>shiftLines(true)],
+  ['robot.','robot. 넣기',()=>{const at=codeEditor.selectionStart;applyEditorChange(at,codeEditor.selectionEnd,'robot.',at+6);refreshSuggestions();}],
+  ...[['(','여는 괄호'],[')','닫는 괄호'],['"','따옴표'],[':','쌍점'],['=','등호'],['<','작다'],['>','크다'],['_','밑줄']].map(([key,title])=>[key,title,()=>typeKey(key)])
+]){
+  const button=document.createElement('button');
+  button.type='button';button.tabIndex=-1;button.textContent=face;button.setAttribute('aria-label',name);
+  if(face.length>1)button.className='wide';
+  // Keep the caret in the editor, or the on-screen keyboard would fold away.
+  for(const kind of ['pointerdown','mousedown'])button.addEventListener(kind,event=>event.preventDefault());
+  button.onclick=()=>{closeSuggestions();act();};
+  $('codeKeys').append(button);
+}
 codeEditor.addEventListener('keydown',editorKeydown);
 codeEditor.addEventListener('keyup',event=>{
   if(['ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(event.key))closeSuggestions();
 });
-codeEditor.addEventListener('compositionend',()=>{updateNums();invalidate();refreshSuggestions();});
+codeEditor.addEventListener('compositionend',()=>{cleanEditor();updateNums();invalidate();refreshSuggestions();});
 codeEditor.addEventListener('blur',closeSuggestions);
 codeEditor.addEventListener('click',closeSuggestions);
 
@@ -1223,6 +1318,7 @@ const schoolGrading="import ast\nimport json\nimport math\nimport sys\nfrom copy
 const pythonBridge=schoolGrading+"import io\nimport json\n\n\nclass _PrintCapture(io.StringIO):\n    def __init__(self, step):\n        super().__init__()\n        self._step = step\n        self._pending = ''\n        self._pending_step = 0\n        self.events = []\n\n    def _record(self, line, step):\n        if line.strip() and len(self.events) < 40:\n            self.events.append([step, line.strip()[:180]])\n\n    def write(self, text):\n        count = super().write(text)\n        step = self._step()\n        if self._pending and self._pending_step != step:\n            self._record(self._pending, self._pending_step)\n            self._pending = ''\n        self._pending_step = step\n        lines = (self._pending + text).split('\\n')\n        self._pending = lines.pop()[-180:]\n        for line in lines:\n            self._record(line, step)\n        return count\n\n    def finish(self):\n        self._record(self._pending, self._pending_step)\n        return self.events\n\n"+`import ast, sys, io, contextlib\nclass _Robot:\n def __init__(self): self.actions=[];self.x=START_X;self.y=START_Y;self.d=START_D;self.crates=set(tuple(v) for v in CRATES);self.walls=set(tuple(v) for v in WALLS);self.carry=False\n def _pos(self):\n  dx,dy=((0,-1),(1,0),(0,1),(-1,0))[self.d];return self.x+dx,self.y+dy\n def front_is_clear(self):\n  x,y=self._pos();return 0<=x<7 and 0<=y<7 and (x,y) not in self.walls and ((x,y) not in self.crates or not self.carry)\n def move(self,n=1):\n  if not isinstance(n,int) or isinstance(n,bool) or not 1<=n<=30: raise ValueError('move(n): 1~30 사이의 정수를 입력하세요.')\n  for _ in range(n):\n   x,y=self._pos()\n   if not self.front_is_clear():raise RuntimeError(f'({x}, {y})에 장애물이 있어 이동할 수 없습니다.')\n   self.x,self.y=x,y;self.actions.append(['move',x,y])\n def turn_left(self):self.d=(self.d-1)%4;self.actions.append(['turn',self.d])\n def turn_right(self):self.d=(self.d+1)%4;self.actions.append(['turn',self.d])\n def pick_up(self):\n  p=(self.x,self.y)\n  if self.carry:raise RuntimeError('이미 상자를 들고 있습니다.')\n  if p not in self.crates:raise RuntimeError('현재 위치에 상자가 없습니다.')\n  self.crates.remove(p);self.carry=True;self.actions.append(['pick'])\n def drop(self):\n  if not self.carry:raise RuntimeError('들고 있는 상자가 없습니다.')\n  self.crates.add((self.x,self.y));self.carry=False;self.actions.append(['drop'])\nrobot=_Robot()\n_school_spec=json.loads(SCHOOL_SPEC)\n_school_events=[]\n_scope={'robot':_SchoolApi(robot,_school_spec,_school_events) if _school_spec else robot,'__builtins__':__builtins__}\n_logs=_PrintCapture(lambda: len(robot.actions))\n_counter=[0]\n_school_lines=set()\n_last_line=[0]\nERROR_LINE=0\ndef _student_line(exc):\n tb=exc.__traceback__\n found=0\n while tb is not None:\n  if tb.tb_frame.f_code.co_filename=='<student>':found=tb.tb_lineno\n  tb=tb.tb_next\n return found or getattr(exc,'lineno',0) or 0\ndef _trace(frame,event,arg):\n if event=='line' and frame.f_code.co_filename=='<student>':\n  _counter[0]+=1\n  _school_lines.add(frame.f_lineno)\n  _last_line[0]=frame.f_lineno\n  if _counter[0]>3000: raise RuntimeError('코드 실행 횟수가 너무 많습니다. 반복문을 확인하세요.')\n return _trace\ntry:\n with contextlib.redirect_stdout(_logs):\n  sys.settrace(_trace)\n  exec(compile(SOURCE,'<student>','exec'),_scope)\nexcept Exception as exc:\n ERROR=type(exc).__name__+': '+str(exc)\n ERROR_LINE=_student_line(exc)\nfinally:\n sys.settrace(None)\nACTIONS=robot.actions\nOUTPUT=_logs.getvalue()\nSPEECH_RESULT=json.dumps(_logs.finish())\nLAST_LINE=_last_line[0]\nGRID_PASSED=json.dumps(_school_grade(_school_spec,robot,_scope,SOURCE,OUTPUT,_school_events,_school_lines,ERROR))\nGRID_DIAGNOSTICS=json.dumps(_school_diagnostics(_school_spec,robot,_school_events,json.loads(GRID_PASSED),ERROR),ensure_ascii=False,default=list) if DEVELOPER_RUN else 'null'`;
 async function checkCode(){
   if(homeOpen||running)return false;
+  cleanEditor();
   const src=$('code').value;
   const revision=++checkRevision;
   compiled=null;
@@ -4911,6 +5007,7 @@ function pilotReport(result){
 }
 async function pilotMake(){
   if(running||pilot.busy||pilot.making){pilotNote('로봇이 멈춘 다음에 눌러요.');return;}
+  cleanEditor();
   const source=$('code').value;
   const saved=isFreeLab()?'':pilotSaved();
   if(!source.trim()&&!saved){pilotNote(pilotHelp);return;}
@@ -6128,8 +6225,8 @@ function kitDetail(){
     const label=make('label','kitText','버튼 이름');label.append(name);box.append(label);
   }else box.append(make('h3','',item.label));
   if(kit.raw){
-    const area=make('textarea');area.id='kitCode';area.value=kitBody(item.code);area.spellcheck=false;area.rows=Math.max(6,area.value.split('\n').length+1);area.setAttribute('aria-label','버튼 코드');
-    area.oninput=()=>change(kitJoin(area.value.replace(/\r|\t/g,m=>m==='\t'?'    ':''),item.label));
+    const area=make('textarea');area.id='kitCode';area.value=kitBody(item.code);area.spellcheck=false;area.autocapitalize='off';area.setAttribute('autocorrect','off');area.rows=Math.max(6,area.value.split('\n').length+1);area.setAttribute('aria-label','버튼 코드');
+    area.oninput=()=>{const plain=plainPython(area.value);if(plain!==area.value){const at=area.selectionStart;area.value=plain;area.setSelectionRange(at,at);}change(kitJoin(area.value.replace(/\r|\t/g,m=>m==='\t'?'    ':''),item.label));};
     area.onkeydown=event=>{if(event.key==='Tab'&&!event.shiftKey){event.preventDefault();area.setRangeText('    ',area.selectionStart,area.selectionEnd,'end');area.oninput();}};
     box.append(area,make('p','kitHelp','쓸 수 있는 명령: print("말")  robot.move(거리)  robot.turn(각도)  robot.wait(시간)  robot.arm("right", 각도)  robot.elbow("right", 각도)  robot.bow(각도)'));
   }else{
