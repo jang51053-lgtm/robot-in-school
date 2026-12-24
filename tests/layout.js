@@ -38,6 +38,7 @@ const viewports = [
       if (!developerMode) toggleDeveloperMode();
       if (!$('schoolChooser').hidden) closeSchoolChooser();
       enterMission(30);
+      benchClose(); // the editor under the sensor bench; tests/bench.js checks the bench itself
     });
     await new Promise(resolve => setTimeout(resolve, 550));
     const report = await page.evaluate(() => {

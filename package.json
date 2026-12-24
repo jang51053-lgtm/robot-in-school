@@ -11,6 +11,7 @@
     "test:layout": "node tests/build.js && node tests/layout.js",
     "test:chatter": "node tests/build.js && node tests/chatter.js",
     "test:lesson": "node tests/build.js && node tests/lesson.js",
+    "test:bench": "node tests/build.js && node tests/bench.js",
     "shots": "node tests/build.js && node tests/shoot.js",
     "test:all": "npm test && npm run test:flow && npm run test:layout"
   },

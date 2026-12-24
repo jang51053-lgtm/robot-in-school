@@ -24,7 +24,7 @@ const demo=await p.evaluate(()=>missions.slice(12,28).map(m=>{
   else if(k=l.match(/grip\("(left|right)", (True|False)\)/)){const on=k[2]==='True';if(m.id===24){if(k[1]==='left')steps.push([on?'둘다 집기':'둘다 놓기',null]);}else steps.push([on?'집기':'놓기',null]);}
   else if(/interact|heading/.test(l))steps.push([has[0],null]);
   else if(/robot\.attach/.test(l))steps.push(['카트 연결',null]);else if(/detach/.test(l))steps.push(['카트 분리',null]);
-  else if(/drive\(180/.test(l))steps.push(['천천히',1]);else if(/drive\(460/.test(l))steps.push(['곡선',4],['곡선',1]);};
+  else if(k=l.match(/drive\(180, 180, (\d+)\)/))steps.push(['천천히',k[1]*2/1000]);else if(/drive\(460/.test(l))steps.push(['곡선',4],['곡선',1]);};
  for(let i=0;i<L.length;i++){const f=L[i].match(/^(\s*)for _ in range\((\d+)\)/);if(f){for(let n=0;n<+f[2];n++)one(L[i+1]);i++;}else one(L[i]);}
  return [m.id,steps];}));
 for(const [id,steps] of demo){
