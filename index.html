@@ -475,7 +475,7 @@ body.remoteOn .panel.right,body.remoteOn .panelTop,body.remoteOn .pilotBar{displ
 .remoteStick{width:calc(var(--unit)*.92);height:calc(var(--unit)*.92);border-radius:50%;cursor:grab}
 .remoteStick[data-held]{cursor:grabbing}
 .remotePad .pilotKey,.remotePad .pilotKey.down{border:0;background:none;padding:0;min-height:0;min-width:0;display:grid;place-items:center;line-height:1.1;font-weight:800;color:#17324a}
-.remotePad .remoteWay{pointer-events:none;color:#fff;font-size:clamp(10px,calc(var(--unit)*.062),17px);text-shadow:0 1px 3px #17242f,0 0 2px #17242f}
+.remotePad .remoteWay{padding:11px 9px;touch-action:none;color:#fff;font-size:clamp(10px,calc(var(--unit)*.062),17px);text-shadow:0 1px 3px #17242f,0 0 2px #17242f}
 .remotePad .remoteWay{display:block;white-space:nowrap}
 .remoteWay[data-name="앞"]::before{content:'▲ '}.remoteWay[data-name="뒤"]::before{content:'▼ '}.remoteWay[data-name="왼쪽"]::before{content:'◀ '}.remoteWay[data-name="오른쪽"]::after{content:' ▶'}
 .remotePad .remoteWay.off{opacity:.35}
@@ -1975,13 +1975,14 @@ async function playLabFrame(frame,token){
   if(runToken!==token)return;
   const rotationDistance=Math.max(...Object.keys(labArms).map(side=>Math.abs(frame.elbows[side]-old.elbows[side])));
   const steps=Math.max(frame.duration>140?5:3,Math.ceil(rotationDistance/18));
-  const mix=(a,b,t)=>a+(b-a)*t;
+  const mix=(a,b,t)=>a+(b-a)*t,began=performance.now();
   for(let i=1;i<steps;i++){
     if(runToken!==token)return;
     const t=i/steps;
     renderLabFrame({...old,campus:interpolateCampus(old.campus,frame.campus,t),x:mix(old.x,frame.x,t),y:mix(old.y,frame.y,t),heading:old.heading+angleBetween(old.heading,frame.heading)*t,head:mix(old.head,frame.head,t),arms:{left:mix(old.arms.left,frame.arms.left,t),right:mix(old.arms.right,frame.arms.right,t)},elbows:{left:mix(old.elbows.left,frame.elbows.left,t),right:mix(old.elbows.right,frame.elbows.right,t)},cart:frame.cart&&old.cart?[mix(old.cart[0],frame.cart[0],t),mix(old.cart[1],frame.cart[1],t),old.cart[2]+angleBetween(old.cart[2],frame.cart[2])*t]:frame.cart,readings:{...old.readings,wheels:old.readings.wheels.map((angle,i)=>mix(angle,frame.readings.wheels[i],t))}},false);
     const timing=frame.campus?.pedestrians.length?(Math.max(0,frame.campus.time-old.campus.time)*1000||frame.duration):frame.duration/2;
-    await sleep(timing/steps);
+    // A slow device shows fewer pictures, not a slower robot.
+    await sleep(Math.max(0,began+timing*i/steps-performance.now()));
   }
   if(runToken===token)renderLabFrame(frame);
 }
@@ -4447,6 +4448,17 @@ class _PilotRobot(_LabRobot):
             self.budget -= 1
             if self.budget <= 0:
                 raise _PilotStop()
+    def move(self, mm):
+        # A held button drives in short slices. What rounding to whole milliseconds leaves over goes to the
+        # next slice, so 1.0 s at 250 mm really is 250 mm.
+        distance = _number(mm, -1000, 1000, '이동 거리(mm)')
+        if distance == 0:
+            return True
+        exact = abs(distance) / (math.pi * WHEEL_DIAMETER) * 1000 + getattr(self, 'spare', 0)
+        time = max(1, round(exact))
+        self.spare = max(-.5, min(.5, exact - time))
+        speed = math.copysign(360, distance)
+        return self._rolling(speed, speed, time)
     def _rolling(self, left, right, duration):
         if duration > _PILOT_CAP:
             self.clipped = True
@@ -4694,9 +4706,9 @@ const pilotArrows={ArrowUp:'앞',ArrowDown:'뒤',ArrowLeft:'왼쪽',ArrowRight:'
 // A button whose function takes one input gets how long it was held, in seconds (0.1 ~ 4).
 const pilotMaxHold=4;
 const pilotHelp='아직 조종기에 버튼이 없어요. def와 controller.bind로 버튼을 만들어요.';
-const pilotReady='꾹 누르면 누른 시간만큼 움직여요.';
+const pilotReady='누르는 동안 움직이고, 떼면 멈춰요.';
 const pilotPractice='이 미션은 상황이 바뀌어도 성공해야 해요. 조종은 연습이고, 판정은 ‘실험 실행’ 코드로 해요.';
-const pilot={on:false,free:false,mission:null,names:[],timed:[],source:'',scope:null,seq:0,busy:false,making:false,held:null,pressAt:0,gauge:0,
+const pilot={on:false,free:false,mission:null,names:[],timed:[],source:'',scope:null,seq:0,busy:false,making:false,held:null,
   cameraWas:false,restart:false,passed:false,practice:false,playing:null};
 
 function pilotNote(text){$('pilotNote').textContent=text;}
@@ -4758,7 +4770,7 @@ function pilotKeys(){
       pilotStart(name);
     });
     key.addEventListener('pointerup',()=>pilotRelease(name));
-    for(const type of ['pointercancel','lostpointercapture'])key.addEventListener(type,()=>pilotCancel(name));
+    for(const type of ['pointercancel','lostpointercapture'])key.addEventListener(type,()=>pilotRelease(name));
     key.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();if(!event.repeat)pilotStart(name);}});
     key.addEventListener('keyup',event=>{if(event.key==='Enter')pilotRelease(name);});
     key.addEventListener('contextmenu',event=>event.preventDefault());
@@ -4819,8 +4831,8 @@ async function pilotMake(){
     pilotNote('버튼을 만들지 못했어요. 다시 눌러 보세요.');
   }finally{pilot.making=false;}
 }
-// Plays one run of the bound function; seconds is the input for timed buttons.
-async function pilotStep(name,id,seconds){
+// Plays one run of a button that needs no time.
+async function pilotStep(name,id){
   const free=isFreeLab(),before=labFrame;
   await pilotPython();
   if(pilot.seq!==id)return;
@@ -4828,10 +4840,10 @@ async function pilotStep(name,id,seconds){
   const live=()=>pilot.seq===id&&runToken===token;
   // No await between running Python and showing it, so a stop always knows what to rewind.
   let result;
-  if(free)result=pilotRun('_pilot_press',name,JSON.stringify(labFrame),pilotModules(),seconds);
+  if(free)result=pilotRun('_pilot_press',name,JSON.stringify(labFrame),pilotModules());
   else{
     if(pilot.restart){pilotRun('_mission_begin');pilot.restart=pilot.passed=false;}
-    result=pilotRun('_mission_press',name,seconds);
+    result=pilotRun('_mission_press',name);
     pilot.playing={total:result.frames.length,shown:0};
   }
   for(const frame of result.frames){
@@ -4844,67 +4856,38 @@ async function pilotStep(name,id,seconds){
   const last=result.frames[result.frames.length-1];
   if(last)renderLabFrame(last);
   if(result.error){pilotNote('함수에서 멈췄어요. '+(friendlyError(result.error)||result.error));return;}
-  lessonPressed(name,pilot.timed.includes(name)?seconds:null,before,last,result);
-  if(result.clipped)pilotNote(`버튼 한 번에 ${pilotMaxHold}초까지만 움직여요.`);
+  lessonPressed(name,null,before,last,result);
+  if(result.clipped)pilotNote('버튼 한 번에 움직일 수 있는 시간이 넘어서 멈췄어요.');
   if(!free&&!lesson.trying)pilotJudge(result);
   else if(last&&last.readings.touch)pilotNote('앞이 막혀서 멈췄어요.');
 }
-const pilotSeconds=()=>Math.min(pilotMaxHold,Math.max(.1,Math.round((performance.now()-pilot.pressAt)/100)/10));
-// Pressing a timed button starts the clock; letting go runs it with the time held.
+// The robot moves from the moment a button goes down. A timed button keeps going until it is let go.
 function pilotStart(name){
   if(!pilot.names.includes(name)){pilotNote('아직 조종기에 없는 버튼이에요.');return;}
   if(running||pilot.making){pilotNote('로봇이 멈춘 다음에 눌러요.');return;}
-  if(remote.on){
-    if(talk.on)return;
-    if(pilot.busy){remote.next=name;return;}
-    if(pilot.timed.includes(name))remoteHold(name);else pilotGo(name,null).then(remoteQueued);
+  if(remote.on&&talk.on)return;
+  if(pilot.busy){
+    // A new button takes over at once from the one being held, which carries on afterwards if it is still down.
+    remote.next=name;
+    if(pilot.held&&pilot.held!==name){remote.resume=pilot.held;pilot.held=null;}
     return;
   }
-  if(pilot.busy){pilotNote('로봇이 움직이는 중이에요. 멈춘 다음에 눌러요.');return;}
-  if(!pilot.timed.includes(name)){pilotGo(name,null);return;}
-  pilot.held=name;
-  pilot.pressAt=performance.now();
-  const tick=()=>{
-    if(pilot.held!==name)return;
-    const seconds=pilotSeconds();
-    pilotMark(name,seconds/pilotMaxHold);
-    showReadout(seconds.toFixed(1)+'초',true);
-    if(performance.now()-pilot.pressAt>=pilotMaxHold*1000){pilotRelease(name);return;}
-    pilot.gauge=requestAnimationFrame(tick);
-  };
-  tick();
+  if(pilot.timed.includes(name))pilotHold(name);else pilotGo(name).then(remoteQueued);
 }
 function pilotRelease(name){
-  if(remote.on){
-    if(remote.next===name&&pilot.timed.includes(name))remote.next=null;
-    if(pilot.held===name)pilot.held=null;
-    return;
-  }
-  if(pilot.held!==name)return;
-  pilot.held=null;
-  cancelAnimationFrame(pilot.gauge);
-  pilotGo(name,pilotSeconds());
+  if(remote.resume===name)remote.resume=null;
+  if(remote.next===name&&pilot.timed.includes(name))remote.next=null;
+  if(pilot.held===name)pilot.held=null;
 }
-// A press that is interrupted (finger slid away, window lost focus) does nothing.
-function pilotCancel(name){
-  if(remote.on){pilotRelease(name);return;}
-  if(pilot.held!==name)return;
-  pilot.held=null;
-  cancelAnimationFrame(pilot.gauge);
-  pilotMark(null);
-  showReadout('');
-  pilotNote('누르기가 취소됐어요. 다시 눌러요.');
-}
-async function pilotGo(name,seconds){
+async function pilotGo(name){
   const id=++pilot.seq;
   pilot.busy=true;
-  pilotMark(name,seconds===null?undefined:seconds/pilotMaxHold);
+  pilotMark(name);
   showReadout('');
-  const doing=seconds===null?`‘${name}’ 버튼을 눌렀어요.`:`‘${name}’ 버튼 · 시간 = ${seconds}`;
+  const doing=`‘${name}’ 버튼을 눌렀어요.`;
   pilotNote(doing);
-  if(seconds!==null)log(`‘${name}’ 버튼을 ${seconds}초 눌렀어요 → 시간 = ${seconds}`);
   try{
-    await pilotStep(name,id,seconds??1);
+    await pilotStep(name,id);
   }catch(error){
     log('✕ 버튼 실행 실패: '+error);
   }finally{
@@ -4924,18 +4907,17 @@ function pilotHalt(note){
     pilot.busy=false;
     const playing=pilot.playing;
     pilot.playing=null;
-    remote.next=null;
-    if(pilot.live){renderLabFrame(pilot.live);pilot.live=null;cut=pilotRun('_mission_settle');}
+    remote.next=remote.resume=null;
+    if(pilot.live){renderLabFrame(pilot.live);pilot.live=null;if(!isFreeLab())cut=pilotRun('_mission_settle');}
     else if(playing&&playing.shown<playing.total){
       cut=pilotRun('_mission_cut',playing.shown);
       renderLabFrame(cut.frame);
     }else renderLabFrame(labFrame);
   }
   pilot.held=null;
-  cancelAnimationFrame(pilot.gauge);
   pilotMark(null);
   if(note)pilotNote(note);
-  if(cut){pilotReport(cut);pilotJudge(cut);}
+  if(cut){pilotReport(cut);if(!lesson.trying)pilotJudge(cut);}
 }
 function pilotView(on){
   pilot.on=on;
@@ -5006,7 +4988,7 @@ $('pilotStop').onclick=()=>{pilotHalt('그 자리에서 멈췄어요.');setRobot
 $('pilotReset').onclick=()=>{$('resetRobot').onclick();if(remote.on)remoteStatus();};
 $('cameraModule').addEventListener('change',()=>{if(pilot.on&&pilot.free&&!$('cameraModule').checked){pilot.cameraWas=false;pilotExit();}});
 addEventListener('resize',()=>{labCameraDirty=true;});
-addEventListener('blur',()=>{if(pilot.held)pilotCancel(pilot.held);});
+addEventListener('blur',()=>{remote.next=remote.resume=pilot.held=null;});
 const pilotTyping=target=>target instanceof Element&&Boolean(target.closest('textarea,input,select,[contenteditable]'));
 addEventListener('keydown',event=>{
   if(!pilot.on||$('missionWorkspace').hidden||pilotTyping(event.target)||event.ctrlKey||event.metaKey||event.altKey)return;
@@ -5044,10 +5026,9 @@ resetMap=function(){
   pilot.seq++;
   pilot.busy=false;
   pilot.held=null;
-  cancelAnimationFrame(pilot.gauge);
   pilotMark(null);
   pilot.playing=pilot.live=null;
-  remote.next=null;
+  remote.next=remote.resume=null;
   pilot.restart=true;
   resetMapBeforePilot();
   pilotRefresh();
@@ -5604,7 +5585,7 @@ const remoteSlots=[[1.725,-.1],[2.115,-.1],[1.725,-.41],[2.115,-.41],[-2.115,-.1
 const remoteRounds={stop:[1.92,-.93],reset:[-1.92,-.93]};
 const remoteGlass={x:1.45,y:1.175};
 const remoteWays={'앞':['left',0,1],'뒤':['left',0,-1],'왼쪽':['right',-1,0],'오른쪽':['right',1,0]};
-const remote={on:false,scene:null,camera:null,sticks:{},keys:[],down:null,drag:{},next:null,won:false,box:null,size:''};
+const remote={on:false,scene:null,camera:null,sticks:{},keys:[],down:null,drag:{},next:null,resume:null,won:false,box:null,size:''};
 const remoteActs=()=>pilot.names.filter(name=>!remoteWays[name]).slice(0,remoteSlots.length);
 
 function remoteBuild(){
@@ -5739,48 +5720,61 @@ function remoteLeave(){
   labCamera.aspect=1.6;labCamera.updateProjectionMatrix();
 }
 // Slides the robot to the end of one step at an even pace.
+// Shows one slice. The clock runs on from slice to slice, and the first picture already moves.
+let glideClock=0;
 function remoteGlide(from,to,duration,live){
   return new Promise(done=>{
-    const began=performance.now();
-    const step=now=>{
+    const began=glideClock=Math.max(glideClock,performance.now()-duration*3);
+    glideClock+=duration;
+    const step=()=>{
       if(!live())return done();
-      const t=Math.min(1,(now-began)/duration),mix=(a,b)=>a+(b-a)*t;
+      const t=Math.min(1,Math.max(0,performance.now()-began)/duration),mix=(a,b)=>a+(b-a)*t;
       renderLabFrame({...to,x:mix(from.x,to.x),y:mix(from.y,to.y),heading:from.heading+angleBetween(from.heading,to.heading)*t,
         readings:{...to.readings,wheels:to.readings.wheels.map((v,i)=>mix(from.readings.wheels[i],v))},
         cart:from.cart&&to.cart?[mix(from.cart[0],to.cart[0]),mix(from.cart[1],to.cart[1]),from.cart[2]+angleBetween(from.cart[2],to.cart[2])*t]:to.cart},t>=1);
       if(t<1)requestAnimationFrame(step);else done();
     };
-    requestAnimationFrame(step);
+    step();
   });
 }
-async function remoteHold(name){
-  const id=++pilot.seq,before=labFrame;
+async function pilotHold(name){
+  const id=++pilot.seq,before=labFrame,free=isFreeLab();
   pilot.busy=true;pilot.held=name;pilotMark(name);
+  glideClock=performance.now()-20;
   let steps=0,result=null,last=before;
+  const seconds=()=>Math.round(steps*remoteChunk*10)/10;
   try{
     await pilotPython();
     if(pilot.seq!==id)return;
-    if(pilot.restart){pilotRun('_mission_begin');pilot.restart=pilot.passed=false;}
+    if(!free&&pilot.restart){pilotRun('_mission_begin');pilot.restart=pilot.passed=false;}
     const token=runToken,live=()=>pilot.seq===id&&runToken===token;
     do{
-      result=pilotRun('_mission_live',name,remoteChunk);
-      if(result.error||result.blocked)break;
+      if(free){
+        result=pilotRun('_pilot_press',name,JSON.stringify(last),pilotModules(),remoteChunk);
+        result.frame=result.frames[result.frames.length-1]??last;
+        result.blocked=result.frame.readings.touch;
+      }else result=pilotRun('_mission_live',name,remoteChunk);
+      if(result.error||result.blocked&&!free)break;
       steps++;
       pilot.live=result.frame;
-      showReadout(`${name}  시간 = ${(steps*remoteChunk).toFixed(1)}`,true);
+      showReadout(`${name}  시간 = ${seconds().toFixed(1)}`,true);
+      if(!remote.on)pilotMark(name,Math.min(1,seconds()/pilotMaxHold));
+      if(lesson.trying)lessonCount(seconds(),describeMotion(before,result.frame));
       await remoteGlide(last,result.frame,remoteChunk*1000,live);
       if(!live())return;
       last=result.frame;
-    }while(pilot.held===name);
+    }while(pilot.held===name&&!result.blocked);
     pilot.live=null;
     pilotReport(result);
-    const settled=pilotRun('_mission_settle');
+    const settled=free?null:pilotRun('_mission_settle');
     if(result.error)pilotNote('함수에서 멈췄어요. '+(friendlyError(result.error)||result.error));
     else{
-      lessonPressed(name,Math.round(steps*remoteChunk*10)/10,before,last,{output:''});
+      if(!remote.on)log(`‘${name}’ 버튼을 ${seconds()}초 눌렀어요 → 시간 = ${seconds()}`);
+      lessonPressed(name,seconds(),before,last,{output:''});
       if(result.blocked)pilotNote((name==='뒤'?'뒤가':'앞이')+' 막혀서 멈췄어요. 다른 길로 가 봐요.');
+      else if(!remote.on)pilotNote(pilotIdle());
       else if(remote.warned){remote.warned=false;pilotNote(pilotIdle());remoteStatus();}
-      pilotJudge(settled);
+      if(settled&&!lesson.trying)pilotJudge(settled);
     }
   }catch(error){
     log('✕ 버튼 실행 실패: '+error);
@@ -5790,9 +5784,11 @@ async function remoteHold(name){
 }
 // A stick moved while the robot was still busy with the last thing.
 function remoteQueued(){
-  const name=remote.next;
+  if(pilot.busy)return;
+  const name=remote.next??remote.resume;
+  if(name===remote.resume)remote.resume=null;
   remote.next=null;
-  if(name&&remote.on)pilotStart(name);
+  if(name)pilotStart(name);
 }
 
 // ---- what the robot says, and the card about new buttons
@@ -5829,7 +5825,7 @@ function remoteOpen(){
   let added=false;
   for(const item of items)if(!made.has(item.label)){made.set(item.label,item.code);added=true;}
   if(added){$('code').value=[...made.values()].join('\n\n')+'\n';updateNums();invalidate();}
-  remote.on=true;remote.won=false;remote.next=null;remote.drag={};
+  remote.on=true;remote.won=false;remote.next=remote.resume=null;remote.drag={};
   document.body.classList.add('remoteOn');
   $('remoteTop').hidden=$('remotePad').hidden=false;
   $('remoteCard').hidden=true;
@@ -5846,7 +5842,7 @@ function remoteClose(){
   talkClose(false);
   $('folkSay').hidden=true;
   if(pilot.busy)pilotHalt();
-  remote.on=false;remote.next=null;
+  remote.on=false;remote.next=remote.resume=null;
   document.body.classList.remove('remoteOn');
   $('remoteTop').hidden=$('remotePad').hidden=$('remoteCard').hidden=true;
   remoteLeave();
@@ -5903,7 +5899,8 @@ function lessonTrack(){
   $('lessonTrack').replaceChildren(...dots);
 }
 // One press pad for timing and trying. It works with a finger, a mouse or the space bar.
-function lessonPad(label,timed,onStart,onEnd){
+// With live, the robot moves while the pad is down, so an interrupted press simply ends.
+function lessonPad(label,timed,onStart,onEnd,live=false){
   const pad=make('button','lessonPad');pad.type='button';
   const fill=make('i'),text=make('span','',label);
   pad.append(fill,text);
@@ -5925,7 +5922,7 @@ function lessonPad(label,timed,onStart,onEnd){
   const up=()=>{if(!down)return;const held=seconds();stop();onEnd(held);};
   pad.addEventListener('pointerdown',event=>{if(event.button>0)return;event.preventDefault();pad.focus({preventScroll:true});try{pad.setPointerCapture(event.pointerId);}catch{}press();});
   pad.addEventListener('pointerup',up);
-  for(const type of ['pointercancel','blur'])pad.addEventListener(type,()=>{if(down)stop();});
+  for(const type of ['pointercancel','blur'])pad.addEventListener(type,()=>{if(live)up();else if(down)stop();});
   pad.addEventListener('keydown',event=>{if((event.key===' '||event.key==='Enter')){event.preventDefault();event.stopPropagation();if(!event.repeat)press();}});
   pad.addEventListener('keyup',event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();up();}});
   pad.addEventListener('contextmenu',event=>event.preventDefault());
@@ -6014,8 +6011,9 @@ function lessonShowStage(step){
     parts.push(lessonPad(item.timed?'꾹 눌러서 움직여 보기':'눌러서 움직여 보기',Boolean(item.timed),()=>{
       if(!lesson.trying)return false;
       resetMap();
+      if(item.timed)pilotHold(item.label);
       return true;
-    },held=>pilotGo(item.label,held)),sum);
+    },()=>{if(item.timed)pilotRelease(item.label);else pilotGo(item.label);},true),sum);
     lessonPrepare();
   }
   lessonUnlock(true);
@@ -6042,7 +6040,11 @@ function showReadout(text,big=false){
   clearTimeout(showReadout.timer);
   if(text&&!big)showReadout.timer=setTimeout(()=>{box.hidden=true;},3200);
 }
-// pilotStep reports every finished press here.
+// The sum under the lesson's pad. It counts along while the pad is held.
+function lessonCount(seconds,motion){
+  $('lessonSum')?.replaceChildren(...(seconds!==null?[make('span','',seconds.toFixed(1)+'초'),make('b','','×'),make('span','',lessonNow().rate)]:[make('span','','누르면')]),make('b','','='),make('span','result',motion||'그대로'));
+}
+// Every finished press is reported here.
 function lessonPressed(name,seconds,before,after,result){
   // Talking to a desk moves nothing, so what was said comes from the button's own code.
   const said=(readButtons([pilotSaved(),$('code').value].join('\n\n')).get(name)??'').match(/interact\(\s*["'](.+?)["']/);
@@ -6052,8 +6054,7 @@ function lessonPressed(name,seconds,before,after,result){
   showReadout((timed?`${seconds.toFixed(1)}초 → `:'')+(motion||'움직이지 않았어요'));
   if(!lesson.open)return;
   if(lesson.trying){
-    const {rate}=lessonNow();
-    $('lessonSum').replaceChildren(...(timed?[make('span','',seconds.toFixed(1)+'초'),make('b','','×'),make('span','',rate)]:[make('span','','누르면')]),make('b','','='),make('span','result',motion||'그대로'));
+    lessonCount(seconds,motion);
     lessonFace('happy');
     return;
   }

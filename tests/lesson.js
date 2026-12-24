@@ -41,8 +41,9 @@ for(const [id,steps] of demo){
    if(at[2]==='press')for(const ms of [300,900]){const r=await p.evaluate(()=>{const b=document.querySelector('.lessonPad').getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]});await p.mouse.move(...r);await p.mouse.down();await wait(ms);await p.mouse.up();}
    if(at[3]){
     await p.waitForFunction(()=>lesson.trying&&!pilot.making,{timeout:60000});
-    await p.evaluate(timed=>pilotGo(lessonNow().label,timed?1:null),at[4]);
-    const sum=await p.evaluate(()=>$('lessonSum').textContent);if(/그대로/.test(sum)&&!/집기|놓기/.test(await p.evaluate(()=>lessonNow().label))){failed++;console.log(id,'NOTHING MOVED',sum);}
+    await p.evaluate(async timed=>{const label=lessonNow().label;if(!timed)return pilotGo(label);setTimeout(()=>pilotRelease(label),900);await pilotHold(label);},at[4]);
+    const sum=await p.evaluate(()=>$('lessonSum').textContent);if(at[4]&&(sum=>{const [,sec,mm]=sum.match(/([\d.]+)초.*?(\d+)mm$/)??[];return !sec||Math.abs(sec*250-mm)>.6;})(sum)){failed++;console.log(id,'WRONG SUM',sum);}
+    if(/그대로/.test(sum)&&!/집기|놓기/.test(await p.evaluate(()=>lessonNow().label))){failed++;console.log(id,'NOTHING MOVED',sum);}
    }
    if(await p.evaluate(()=>$('lessonGo').disabled)){failed++;console.log(id,'STUCK',at);break;}
    await p.click('#lessonGo');
@@ -54,13 +55,25 @@ for(const [id,steps] of demo){
   const won=()=>remoteOn?remote.won:lesson.won;
   playLabFrame=async f=>{renderLabFrame(f)};
   let left=0;remoteGlide=async(a,f)=>{renderLabFrame(f);if(--left<=0)pilot.held=null;};
-  for(const [n,s] of steps){if(won())break;if(remoteOn&&s){left=Math.round(s*10);await remoteHold(n);}else await pilotGo(n,s);}
+  for(const [n,s] of steps){if(won())break;if(s){left=Math.round(s*10);await pilotHold(n);}else await pilotGo(n);}
   playLabFrame=play;remoteGlide=glide;
   return {won:won(),miss,note:$('pilotNote').textContent,read:$('pilotReadout').textContent,names:pilot.names.join(),at:[labFrame.x,labFrame.y,labFrame.heading],done:completed.has(mission)};
  },[steps,remoteOn]);
  if(!res.won)failed++;
  console.log(id,res.won?'ok':'FAIL '+JSON.stringify(res));
 }
+// The robot moves while the button is still down, also when another button takes over.
+{await p.evaluate(()=>enterMission(16));await p.waitForFunction(()=>remote.on&&!pilot.making&&pilot.names.length,{timeout:60000});
+ const feel=await p.evaluate(async()=>{
+  const main=renderer.render,eye=cameraRenderer.render;renderer.render=cameraRenderer.render=()=>{};
+  await new Promise(r=>setTimeout(r,300));talkClose();$('remoteCard').hidden=true;$('pilotReset').onclick();
+  const at=()=>[labRobot.position.x,labRobot.position.z,labRobot.rotation.y].join(),wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const moved=async press=>{const old=at(),t=performance.now();press();while(at()===old&&performance.now()-t<2000)await new Promise(requestAnimationFrame);return Math.round(performance.now()-t);};
+  const go=await moved(()=>pilotStart('뒤')),held=pilot.held==='뒤';await wait(300);
+  const turnFrom=labRobot.rotation.y,t=performance.now();pilotStart('왼쪽');while(labRobot.rotation.y===turnFrom&&performance.now()-t<2000)await new Promise(requestAnimationFrame);
+  const turn=Math.round(performance.now()-t);await wait(800);const on=pilot.held==='뒤'||$('pilotNote').textContent;pilotRelease('뒤');await wait(400);
+  renderer.render=main;cameraRenderer.render=eye;return {go,held,turn,on,idle:!pilot.busy};});
+ const ok=feel.go<200&&feel.held&&feel.turn<400&&feel.on===true&&feel.idle;if(!ok)failed++;console.log('moves at once',ok?'ok':'FAIL',JSON.stringify(feel));}
 // People stay on open floor along their whole route, and everyone who talks is in that mission.
 for(let i=15;i<28;i++){await p.evaluate(i=>enterMission(i),i);await wait(300);
 const bad=await p.evaluate(()=>{const id=schoolMission().id,bad=[];
