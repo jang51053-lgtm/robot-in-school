@@ -110,7 +110,8 @@ class Kit:
                 f = list(dict.fromkeys(f))
                 if len(f) > 2:
                     bm.faces.new(f)
-        for ring in (rings[0], rings[-1]):
+        closed = math.dist(profile[0], profile[-1]) < 1e-6      # ring(): nothing to cap
+        for ring in () if closed else (rings[0], rings[-1]):
             if len(ring) > 1:
                 bm.faces.new(ring)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -733,7 +734,7 @@ MAKERS = [make_desk, make_teacher_desk, make_board, make_cubby, make_shelf, make
           make_dining_table, make_work_table, make_counter, make_hoop, make_locker, make_bookcase, make_planter,
           make_gymbox, make_cabinet, make_display, make_rack, make_shoerack, make_building, make_students]
 # 로봇·로봇팔, 장소와 학교 물건은 따로 적어 두었다.
-for more in ('kit_robot.py', 'kit_places.py', 'kit_remote.py'):
+for more in ('kit_robot.py', 'kit_places.py', 'kit_remote.py', 'kit_people.py'):
     path = os.path.join(OUT, more)
     if os.path.exists(path):
         exec(compile(open(path, encoding='utf-8').read(), path, 'exec'), globals())

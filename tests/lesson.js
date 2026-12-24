@@ -61,6 +61,27 @@ for(const [id,steps] of demo){
  if(!res.won)failed++;
  console.log(id,res.won?'ok':'FAIL '+JSON.stringify(res));
 }
+// People stay on open floor along their whole route, and everyone who talks is in that mission.
+for(let i=15;i<28;i++){await p.evaluate(i=>enterMission(i),i);await wait(300);
+const bad=await p.evaluate(()=>{const id=schoolMission().id,bad=[];
+const ok=(x,y)=>folkFits(x,y)||(folkFits(x-130,y)&&folkFits(x+130,y))||(folkFits(x,y-130)&&folkFits(x,y+130));
+for(const r of schoolRounds[id]){const pts=r.path??[r.at,...r.then??[]];for(let k=0;k<pts.length;k++){const [a,b]=[pts[k],pts[k+1]??pts[k]];if(!folkFits(...a))bad.push(r.who+' point '+a);const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/40)||1;for(let j=0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n,y=a[1]+(b[1]-a[1])*j/n;if(!ok(x,y)){bad.push(r.who+' line '+Math.round(x)+','+Math.round(y));break;}}}}
+const who=new Set(schoolRounds[id].map(r=>r.who));for(const part of ['open','done'])for(const l of schoolTalk[id][part]){for(const w of Array.isArray(l)?[l[0]]:l.ask.map(a=>a[1]))if(w!=='robot'&&!who.has(w))bad.push('no speaker '+w);}
+return bad.join(' | ');});
+ if(bad)failed++;console.log('people',i+1,bad||'ok');}
+await p.waitForFunction(()=>remote.on&&!pilot.making,{timeout:30000});await p.evaluate(()=>talkClose());
+// The labels and touch areas must sit on the 3D controls, also after a long message changes the height.
+for(const [w,h] of [[1440,900],[1366,700],[1180,820],[1024,768],[820,1180]]){
+ await p.setViewport({width:w,height:h});
+ for(const long of [false,true]){
+  await p.evaluate(long=>remoteSay(long?'긴 힌트 문장이에요. '.repeat(20):'짧은 말'),long);await wait(500);
+  const off=await p.evaluate(()=>{const v=view.getBoundingClientRect(),c=cameraRenderer.domElement.getBoundingClientRect();let worst=0;
+   remote.keys.forEach((g,i)=>{const n=document.querySelectorAll('.remoteKey')[i];if(!n)return;const r=n.getBoundingClientRect(),q=g.position.clone().setZ(.07).project(remote.camera);
+    worst=Math.max(worst,Math.abs(r.x+r.width/2-c.x-(q.x+1)/2*c.width),Math.abs(r.y+r.height/2-c.y-(1-q.y)/2*c.height));});
+   return {worst:Math.round(worst*10)/10,buffer:Math.abs(remote.camera.aspect-c.width/c.height)<.02,over:document.documentElement.scrollHeight-innerHeight};});
+  const ok=off.worst<2.5&&off.buffer;if(!ok)failed++;console.log('align',w+'x'+h,long?'long':'short',ok?'ok':'FAIL',JSON.stringify(off));
+ }
+}
 console.log(errs.length?'PAGE ERRORS: '+errs.join(' | '):'no page errors');
 await b.close();server.close();
 process.exitCode=failed||errs.length?1:0;})();

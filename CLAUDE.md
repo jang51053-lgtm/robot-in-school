@@ -36,6 +36,7 @@
 | 조종 모드 | `pilotSession`, `pilot`, `#pilotBar` | 로봇 실험실과 중급 미션(13~28, `pilotPlace`). 고급은 코드로만 푼다. 작은 지도는 로봇을 따라다닌다(`pilotMapFollow`). `controller.bind`로 연결한 함수가 버튼이 된다. **버튼 함수가 입력값을 하나 받으면(`def 앞으로(시간):`) 꾹 눌렀다 뗀 시간(초, 0.1~4)이 그 값으로 들어가고(⏱ 버튼, 누르는 동안 게이지), 입력값이 없으면 누를 때 한 번 실행한다.** 길게 눌러 반복하는 방식은 없앴다. 손가락 압력은 iPad에서 값이 나오지 않아 쓰지 않는다. 카메라가 주 화면. 실험실은 `labFrame` 기준으로 상태를 되돌리고, 미션은 출발선부터의 도전 기록을 `_school_grade`로 판정(부딪히면 초기화해야 성공). 앞에서 만든 버튼(`myControllerKey`)은 자동으로 들어 있다. 실험 실행은 코드가 버튼 정의(`def` + `controller.bind`)뿐일 때만 버튼 만들기로 바뀌고(`pilotButtonsOnly`), 그 밖의 코드는 그대로 실행한다. 이때 labBridge의 `_ControllerStub`이 bind를 기록만 한다 |
 | 로봇 수업(13~15) | `lessonPlan`, `lesson`, `lessonRender`, `lessonShowStage`, `codeNotes`, `controllerSketch` | 조종기 조립 수업. **퀴즈·빈칸은 없다**(사용자 요청). 걸음 종류: 눌러서 시간 재기(`press`) → 코드를 한 줄씩 보여 주며 조각마다 뜻 설명(`show`) → 버튼 달기(`join`). `upto`는 보여 줄 코드 줄 수, `run`은 그 자리에서 로봇을 움직여 보는 버튼, `notes`는 `[코드 조각, 설명]`(조각은 새로 나온 줄 안에 있어야 색칠된다) |
 | 입체 조종기(16~28) | `remote`, `remoteOpen`, `remoteKeys`, `remoteHold`, `remoteDraw`, `_mission_live` | 코딩판 없이 3D 조종기가 창을 채우고 가운데 화면에 로봇 시야가 나온다. 왼쪽 스틱 앞/뒤, 오른쪽 스틱 왼쪽/오른쪽, 나머지는 버튼 8칸(`remoteSlots`). 누르는 동안 학생 함수를 `시간=0.1`로 되풀이 부른다. 부딪힐 조각은 `_mission_live`가 통째로 되돌려서 충돌로 기록되지 않는다. 미션에 필요한 새 버튼은 `lessonPlan`의 `say`·`code`·`notes`로 자동으로 달리고 설명 카드가 뜬다. '코드로 하기'로 편집기를 열 수 있다 |
+| 학교 사람들과 대화 | `schoolFolk`, `schoolRounds`, `schoolTalk`, `folkStep`, `talkOpen`, `folkSay` | 16~28번에 적용(29번부터는 센서 미션의 `walkers`만). `schoolFolk`는 인물(이름·모델·색), `schoolRounds`는 미션별 자리와 동선(mm)과 만났을 때 한마디(`then`은 시작 대화 뒤 먼저 가서 기다릴 길), `schoolTalk`는 시작(`open`)·성공(`done`) 대화. 사람은 그림일 뿐이라 채점과 상관없고 로봇이 오면 비켜 준다(센서 미션의 `walkers`와 다름). 말투: 어른은 "로봇 씨"라고 부르고 존댓말, 로봇은 어른에게 존댓말·아이에게 반말. 선택지는 반응만 바뀌고 틀린 답이 없다 |
 | 단계 | `schoolLevels`, `missionLevel`, `levelStarts`, `browseChapters` | 초급·중급·고급과 미션 지도(노선도). 각 단계의 첫 미션(1, 13, 29)은 처음부터 열려 있다 |
 | 로봇 말 | `robotSay`, `chatterLine`, `updateChatter` | 말풍선, 혼잣말(미션당 최대 3번, 끌 수 있음) |
 | 실행 결과 | `reportRunLines`, `markLine`, `friendlyError` | 멈춘 줄 표시와 쉬운 오류 설명 |
@@ -61,7 +62,7 @@ Python 브리지 문자열은 `\n`이 이스케이프된 상태로 들어 있다
 
 ## 학교 모델 고치기 (Blender)
 
-- `models/build_school_kit.py`가 모델 83개를 만든다. 로봇 몸·바퀴·팔·센서와 3관절 로봇팔은 `kit_robot.py`, 충전소·접수대 같은 장소와 학교 물건은 `kit_places.py`, 조종기는 `kit_remote.py`에 있고 함께 실행된다. Blender에서 실행하면 `models/*.glb`와 `models/school_kit.blend`를 저장한다. 그다음 `node models/pack.js`가 `index.html`의 `schoolKitData` 줄을 새로 쓴다. 게임은 `models/` 폴더 없이 `index.html`만으로 돌아간다.
+- `models/build_school_kit.py`가 모델 86개를 만든다. 로봇 몸·바퀴·팔·센서와 3관절 로봇팔은 `kit_robot.py`, 충전소·접수대 같은 장소와 학교 물건은 `kit_places.py`, 조종기는 `kit_remote.py`, 학교 어른은 `kit_people.py`에 있고 함께 실행된다. Blender에서 실행하면 `models/*.glb`와 `models/school_kit.blend`를 저장한다. 그다음 `node models/pack.js`가 `index.html`의 `schoolKitData` 줄을 새로 쓴다. 게임은 `models/` 폴더 없이 `index.html`만으로 돌아간다.
 - 1 Blender 단위 = 1칸(250mm). 재질 이름은 `이름#색`이고 `accent`·`main`·`uniform`·`skin`·`hair` 같은 이름은 게임에서 색을 바꿔 넣는다.
 - 손으로 고친 GLB도 같은 이름과 재질 이름 규칙(GLB 하나에 메시 하나)을 지키면 `pack.js`로 넣을 수 있다. 단, 스크립트를 다시 실행하면 덮어쓴다.
 - 장애물 모델(`wall_*`)은 1칸 안에, 벤치·농구대는 `_campus_layout`의 장애물 크기에 맞춘다. 카메라에서 먼 쪽 벽만 높게 세운다.
@@ -74,7 +75,7 @@ npm install          # three, pyodide, puppeteer (처음 한 번)
 npm test             # 52개 미션 판정 (브라우저 필요 없음, 빠름). pilotDemo가 있는 미션은 버튼을 만들고 눌러서 판정
 npm run test:flow    # 제목 화면 메뉴 → 미션 → 실패/성공 → 이어하기 흐름
 npm run test:layout  # 5개 화면 크기에서 버튼·콘솔이 잘리는지
-npm run test:lesson  # 중급 16개: 13~15 조립 수업을 끝까지 넘기고, 16부터는 입체 조종기 스틱(0.1초 조각)으로 성공하는지
+npm run test:lesson  # 중급 16개: 13~15 조립 수업을 끝까지 넘기고, 16부터는 입체 조종기 스틱(0.1초 조각)으로 성공하는지, 글자와 3D 버튼 자리가 맞는지
 npm run test:chatter # 혼잣말·토글
 npm run shots        # 주요 화면 스크린샷 → tests/shots/
 ```
