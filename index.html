@@ -478,6 +478,7 @@ body.remoteOn .panel.right,body.remoteOn .panelTop,body.remoteOn .pilotBar{displ
 .remotePad .remoteWay{padding:11px 9px;touch-action:none;color:#fff;font-size:clamp(10px,calc(var(--unit)*.062),17px);text-shadow:0 1px 3px #17242f,0 0 2px #17242f}
 .remotePad .remoteWay{display:block;white-space:nowrap}
 .remoteWay[data-name="앞"]::before{content:'▲ '}.remoteWay[data-name="뒤"]::before{content:'▼ '}.remoteWay[data-name="왼쪽"]::before{content:'◀ '}.remoteWay[data-name="오른쪽"]::after{content:' ▶'}
+.remotePad>button,.remotePad>button.down,.remotePad>button:active{transform:translate(-50%,-50%)}
 .remotePad .remoteWay.off{opacity:.35}
 .remotePad .remoteWay.down{color:#ffcf3f}
 .remotePad .remoteKey{width:calc(var(--unit)*.38);height:calc(var(--unit)*.27);font-size:clamp(10px,calc(var(--unit)*.062),17px);word-break:keep-all}
@@ -490,6 +491,34 @@ body.remoteOn .panel.right,body.remoteOn .panelTop,body.remoteOn .pilotBar{displ
 .remoteCard h3{margin:0;font-size:18px}.remoteCard p{margin:0;font-size:15.5px;font-weight:600}
 .remoteCard .codeSheet{font-size:15.5px;line-height:1.75;padding:9px 13px}
 .remoteCard>.primary{align-self:flex-end;font-size:16px;padding:10px 20px}
+/* 조종기 편집: 왼쪽은 버튼 상자, 오른쪽은 고른 버튼 */
+.kit{position:absolute;inset:10px;z-index:7;display:grid;grid-template:minmax(0,1fr) auto/minmax(230px,300px) minmax(0,1fr);border:3px solid #17324a;border-radius:16px;background:#fff;color:#17324a;overflow:hidden}
+.kit[hidden]{display:none}
+.kitList{overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px;background:#eef4f8;border-right:1px solid #b4c6d3}
+.kitList>*{flex:none}
+.kitRow{display:flex;align-items:center;gap:6px;border:1px solid #b4c6d3;border-radius:10px;background:#fff}
+.kitRow.picked{border-color:#d9a600;background:#fff3c4}
+.kitPick{flex:1;min-width:0;padding:11px 12px;border:0;background:none;color:#17324a;text-align:left;font-size:16px;font-weight:800}
+.kitPut{flex:none;min-width:62px;margin-right:6px;padding:7px 10px;border:1px solid #9db4c4;border-radius:8px;background:#fff;color:#49637a;font-size:14px;font-weight:700}
+.kitPut[aria-checked="true"]{background:var(--level,#1d6fa5);border-color:var(--level,#1d6fa5);color:#fff}
+.kitFixed{flex:none;margin-right:12px;font-size:13.5px;font-weight:700;color:#49637a}
+.kitRoom{margin:8px 2px 2px;font-size:14.5px;font-weight:700;color:#3d566b}
+.kitDetail{overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.kitDetail>*{flex:none}
+.kitDetail h3{margin:0;font-size:20px}
+.kitDetail .codeSheet{font-size:16px;line-height:1.7;padding:10px 14px}
+.kitTunes{display:grid;gap:10px}
+.kitTune{display:grid;grid-template-columns:104px minmax(0,1fr) 62px;align-items:center;gap:2px 12px;font-size:16px;font-weight:800}
+.kitTune input{width:100%;height:36px;accent-color:var(--level,#1d6fa5)}
+.kitTune b{font-size:20px;text-align:right}.kitTune small{grid-column:2/4;font-size:13.5px;font-weight:600;color:#49637a}
+.kitText{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:800}
+.kitText input{flex:1;min-width:0;padding:10px 12px;border:2px solid #9db4c4;border-radius:9px;background:#fff;color:#17324a;font:inherit}
+.kitDetail textarea{width:100%;padding:12px 14px;border:2px solid #9db4c4;border-radius:10px;background:#17212e;color:#fff;font:16px/1.7 'D2Coding',Consolas,monospace;resize:vertical}
+.kitHelp{margin:0;font-size:14px;line-height:1.7;color:#3d566b}
+.kitTools{display:flex;flex-wrap:wrap;gap:8px}.kitTools button{padding:9px 14px;font-size:14.5px}
+.kitFoot{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid #b4c6d3}
+.kitFoot p{flex:1;margin:0;font-size:15px;font-weight:700;color:#a5321c}.kitFoot button{padding:11px 18px;font-size:16px}
+@media(max-width:850px){.kit{grid-template-columns:170px minmax(0,1fr)}.kitDetail{padding:12px}.kitTune{grid-template-columns:80px minmax(0,1fr) 48px}.kitPut{min-width:46px;padding:7px 6px}}
 body.remoteOn #viewport.pilot>canvas{left:calc(var(--sx) + var(--sw)*.74);top:calc(var(--sy) + 7px);right:auto;width:calc(var(--sw)*.25)!important;height:calc(var(--sh)*.3)!important}
 body.remoteOn .cameraFeed span,body.remoteOn #coords{display:none}
 body.remoteOn .pilotReadout{left:calc(var(--sx) + var(--sw)/2);bottom:auto;top:calc(var(--sy) + var(--sh) - 14px);transform:translate(-50%,-100%);max-width:calc(var(--sw) - 24px)}
@@ -640,7 +669,7 @@ body.remoteOn .scenePanel.pilot #viewport{min-height:300px}
   <div class="sceneActions">
     <button class="mini" id="pilotToggle" type="button" hidden aria-pressed="false">로봇 눈으로 보기</button>
     <button class="mini" id="resetCamera" type="button">시점 초기화</button>
-  </div></div><div class="remoteTop" id="remoteTop" hidden><svg id="remoteFace" viewBox="0 0 120 92" aria-hidden="true"></svg><div><h2 id="remoteTitle"></h2><p id="remoteSay" role="status"></p></div><button class="secondary" id="remoteHint" type="button">힌트</button><button class="secondary" id="remoteCodes" type="button">코드 보기</button><button class="secondary" id="remoteMap" type="button">미션 지도</button><button class="secondary" id="remoteCode" type="button">코드로 하기</button><button class="secondary" id="remoteHome" type="button">처음 화면</button><button class="primary" id="remoteNext" type="button" hidden>다음 미션</button></div><div id="viewport"><div class="viewTools" id="mapTools" aria-label="맵 편집 도구" hidden><button class="mini active" data-tool="inspect">보기</button><button class="mini" data-tool="wall">벽</button><button class="mini" data-tool="crate">상자</button><button class="mini" data-tool="goal">목표</button><button class="mini" data-tool="erase">삭제</button></div><div class="cameraFeed" id="labCamera" hidden><span>로봇 카메라</span></div><div class="remotePad" id="remotePad" role="group" aria-label="조종기" hidden></div><div class="remoteCard" id="remoteCard" role="dialog" aria-label="버튼 설명" hidden></div><div class="folkSay" id="folkSay" role="status" hidden></div><div class="talk" id="talk" role="dialog" aria-label="대화" hidden><div class="talkBox"><div class="talkFace" id="talkFace"></div><div class="talkWords"><b id="talkName"></b><p id="talkText" aria-live="polite"></p><div class="talkPicks" id="talkPicks" hidden></div></div><div class="talkMove"><button class="secondary" id="talkSkip" type="button">건너뛰기</button><button class="primary" id="talkNext" type="button">다음</button></div></div></div><div class="pilotReadout" id="pilotReadout" aria-hidden="true" hidden></div><div class="robotSpeech" id="robotSpeech" role="status" hidden></div><div class="goalBurst" id="goalBurst" aria-hidden="true" hidden></div><div class="coords" id="coords">좌표: (0, 0) · 동쪽 →</div></div>
+  </div></div><div class="remoteTop" id="remoteTop" hidden><svg id="remoteFace" viewBox="0 0 120 92" aria-hidden="true"></svg><div><h2 id="remoteTitle"></h2><p id="remoteSay" role="status"></p></div><button class="secondary" id="remoteHint" type="button">힌트</button><button class="secondary" id="remoteEdit" type="button">조종기 편집</button><button class="secondary" id="remoteMap" type="button">미션 지도</button><button class="secondary" id="remoteCode" type="button">코드로 하기</button><button class="secondary" id="remoteHome" type="button">처음 화면</button><button class="primary" id="remoteNext" type="button" hidden>다음 미션</button></div><div id="viewport"><div class="viewTools" id="mapTools" aria-label="맵 편집 도구" hidden><button class="mini active" data-tool="inspect">보기</button><button class="mini" data-tool="wall">벽</button><button class="mini" data-tool="crate">상자</button><button class="mini" data-tool="goal">목표</button><button class="mini" data-tool="erase">삭제</button></div><div class="cameraFeed" id="labCamera" hidden><span>로봇 카메라</span></div><div class="remotePad" id="remotePad" role="group" aria-label="조종기" hidden></div><div class="remoteCard" id="remoteCard" role="dialog" aria-label="버튼 설명" hidden></div><div class="kit" id="kit" role="dialog" aria-label="조종기 편집" hidden></div><div class="folkSay" id="folkSay" role="status" hidden></div><div class="talk" id="talk" role="dialog" aria-label="대화" hidden><div class="talkBox"><div class="talkFace" id="talkFace"></div><div class="talkWords"><b id="talkName"></b><p id="talkText" aria-live="polite"></p><div class="talkPicks" id="talkPicks" hidden></div></div><div class="talkMove"><button class="secondary" id="talkSkip" type="button">건너뛰기</button><button class="primary" id="talkNext" type="button">다음</button></div></div></div><div class="pilotReadout" id="pilotReadout" aria-hidden="true" hidden></div><div class="robotSpeech" id="robotSpeech" role="status" hidden></div><div class="goalBurst" id="goalBurst" aria-hidden="true" hidden></div><div class="coords" id="coords">좌표: (0, 0) · 동쪽 →</div></div>
   <div class="sceneLegend" id="sceneLegend" aria-label="학교 맵 범례">
     <span><i data-legend="floor" style="--swatch:#8f8b80" aria-hidden="true"></i>바닥</span>
     <span><i data-legend="wall" style="--swatch:#bcb8ab" aria-hidden="true"></i>벽</span>
@@ -1898,6 +1927,7 @@ function renderLabFrame(frame, telemetry=true){
   labPlace(labRobot,frame.x,frame.y);
   labRobot.rotation.y=frame.heading*Math.PI/180;
   robotHeadYaw=frame.head*Math.PI/180;
+  robotHeadPitch=(frame.bow??0)*Math.PI/180;
   // The robot reacts to what it just ran into or spotted ahead.
   if(running&&frame.readings.touch&&!labBumped){setRobotMood('surprised',1500);playGesture('shake');}
   else if(running&&frame.readings.person!==null&&!labSpotted)setRobotMood('surprised',1100);
@@ -1948,7 +1978,7 @@ function renderLabCamera(){
     labHead.rotation.y=rest+eye.turn;
     cameraAnchor.getWorldPosition(labCamera.position);
     labCamera.rotation.y=Math.PI-(ahead+eye.turn);
-    labCamera.rotation.x=eye.tilt;
+    labCamera.rotation.x=eye.tilt-robotHeadPitch;
     remoteDraw();
     labHead.rotation.y=rest;
     return;
@@ -1979,10 +2009,11 @@ async function playLabFrame(frame,token){
   for(let i=1;i<steps;i++){
     if(runToken!==token)return;
     const t=i/steps;
-    renderLabFrame({...old,campus:interpolateCampus(old.campus,frame.campus,t),x:mix(old.x,frame.x,t),y:mix(old.y,frame.y,t),heading:old.heading+angleBetween(old.heading,frame.heading)*t,head:mix(old.head,frame.head,t),arms:{left:mix(old.arms.left,frame.arms.left,t),right:mix(old.arms.right,frame.arms.right,t)},elbows:{left:mix(old.elbows.left,frame.elbows.left,t),right:mix(old.elbows.right,frame.elbows.right,t)},cart:frame.cart&&old.cart?[mix(old.cart[0],frame.cart[0],t),mix(old.cart[1],frame.cart[1],t),old.cart[2]+angleBetween(old.cart[2],frame.cart[2])*t]:frame.cart,readings:{...old.readings,wheels:old.readings.wheels.map((angle,i)=>mix(angle,frame.readings.wheels[i],t))}},false);
+    renderLabFrame({...old,campus:interpolateCampus(old.campus,frame.campus,t),x:mix(old.x,frame.x,t),y:mix(old.y,frame.y,t),heading:old.heading+angleBetween(old.heading,frame.heading)*t,head:mix(old.head,frame.head,t),bow:mix(old.bow??0,frame.bow??0,t),arms:{left:mix(old.arms.left,frame.arms.left,t),right:mix(old.arms.right,frame.arms.right,t)},elbows:{left:mix(old.elbows.left,frame.elbows.left,t),right:mix(old.elbows.right,frame.elbows.right,t)},cart:frame.cart&&old.cart?[mix(old.cart[0],frame.cart[0],t),mix(old.cart[1],frame.cart[1],t),old.cart[2]+angleBetween(old.cart[2],frame.cart[2])*t]:frame.cart,readings:{...old.readings,wheels:old.readings.wheels.map((angle,i)=>mix(angle,frame.readings.wheels[i],t))}},false);
     const timing=frame.campus?.pedestrians.length?(Math.max(0,frame.campus.time-old.campus.time)*1000||frame.duration):frame.duration/2;
     // A slow device shows fewer pictures, not a slower robot.
-    await sleep(Math.max(0,began+timing*i/steps-performance.now()));
+    const early=began+timing*i/steps-performance.now();
+    if(early>0)await sleep(early);
   }
   if(runToken===token)renderLabFrame(frame);
 }
@@ -2225,7 +2256,7 @@ function setWheelAngles(start,left,right){
 let labBumped=false;
 let labSpotted=false;
 function resetMissionRobotLook(){
-  robotHeadYaw=0;
+  robotHeadYaw=robotHeadPitch=0;
   labHead.rotation.y=0;
   labBumped=false;
   labSpotted=false;
@@ -4021,7 +4052,7 @@ function frameSchoolView(){
 // physics the missions are graded on stay untouched.
 const robotMotion={x:0,z:0,px:0,pz:0,yaw:0,speed:0,turn:0,lean:0,roll:0,bob:0,sway:0,swing:0,
   last:0,gesture:null,gestureAt:0,gestureFor:0,blinkAt:0,blinking:0};
-let robotHeadYaw=0;
+let robotHeadYaw=0,robotHeadPitch=0;
 let robotMood=null;
 let robotMoodUntil=0;
 let robotFaceRequest=null;
@@ -4109,7 +4140,7 @@ function updateRobotMotion(now){
   labRobot.rotation.x=motion.lean;
   labRobot.rotation.z=motion.roll;
   labHead.rotation.y=robotHeadYaw+motion.sway+(gesture?.headYaw??0);
-  labHead.rotation.x=(settled?Math.sin(now/2600)*.03:motion.lean*-.5)+(gesture?.headPitch??0);
+  labHead.rotation.x=(settled?Math.sin(now/2600)*.03:motion.lean*-.5)+(gesture?.headPitch??0)+robotHeadPitch;
   // The scanner sweeps all the time; the free wheels swivel to follow the way the robot is moving.
   labScanner.rotation.y=(now/420)%(Math.PI*2);
   const forward=((labRobot.position.x-motion.px)*Math.sin(labRobot.rotation.y)+(labRobot.position.z-motion.pz)*Math.cos(labRobot.rotation.y))/step;
@@ -4438,11 +4469,17 @@ class _PilotStop(BaseException):
 class _PilotRobot(_LabRobot):
     clipped = False
     budget = None
+    bowing = 0
+    def bow(self, degrees):
+        # Only for show, so it belongs to the controller and not to the graded robot.
+        self.bowing = _number(degrees, 0, 45, '숙이는 각도')
+        self._frame(420)
     def _frame(self, duration=100):
         # A mission attempt spans many presses, so the per-run frame limit applies per frame batch.
         kept, self.frames = self.frames, []
         try:
             super()._frame(duration)
+            self.frames[-1]['bow'] = self.bowing
             kept.extend(self.frames)
         finally:
             self.frames = kept
@@ -4496,6 +4533,7 @@ def _pilot_restore(shown, modules):
     r._modules = set(json.loads(modules))
     r.x, r.y, r.heading = f['x'], f['y'], f['heading'] % 360
     r.head_angle = f['head']
+    r.bowing = f.get('bow', 0)
     r.arms = dict(f['arms'])
     r.elbows = dict(f['elbows'])
     r.face_expression = f['face']
@@ -4516,10 +4554,10 @@ def _pilot_restore(shown, modules):
 def _pilot_guard(work, executed=None):
     steps = [0]
     def trace(frame, event, arg):
-        if frame.f_code.co_filename != '<student>':
+        if frame.f_code.co_filename not in ('<student>', '<controller>'):
             return None
         if event == 'line':
-            if executed is not None:
+            if executed is not None and frame.f_code.co_filename == '<student>':
                 executed.add(frame.f_lineno)
             steps[0] += 1
             if steps[0] > 3000:
@@ -4591,6 +4629,7 @@ def _mission_begin():
     r.__init__(_attempt['modules'], deepcopy(spec['startState']))
     r.budget = None
     r.clipped = False
+    r.bowing = 0
     r._frame(0)
     _attempt['events'].clear()
     # Buttons made for this attempt stay on record, so missions can ask which ones exist.
@@ -4620,6 +4659,34 @@ def _mission_define(source, spec, modules, saved=''):
     result['names'] = list(_pilot_bind)
     result['timed'] = _pilot_timed()
     result['practice'] = bool(_attempt['spec'].get('variants'))
+    return json.dumps(result, ensure_ascii=False)
+
+def _pilot_check(source):
+    # Tries out one edited button without touching the robot or the controller.
+    binds = {}
+    scope = {'robot': None, 'controller': _Controller(binds), '__builtins__': __builtins__}
+    result = _pilot_guard(lambda: exec(compile(source, '<student>', 'exec'), scope))
+    if not result['error'] and len(binds) != 1:
+        result['error'] = 'SyntaxError: 버튼 함수가 하나 있어야 해요.'
+    return json.dumps(result, ensure_ascii=False)
+
+def _mission_rebind(source, saved):
+    # New button code in the middle of a drive: the robot and everything it has done stay as they are.
+    binds = {}
+    robot = _SchoolApi(_pilot_robot, _attempt['spec'], _attempt['events'])
+    scope = {'robot': robot, 'controller': _Controller(binds), '__builtins__': __builtins__}
+    result = _pilot_guard(lambda: exec(compile(saved, '<controller>', 'exec'), scope))
+    executed = set()
+    if not result['error']:
+        result = _pilot_guard(lambda: exec(compile(source, '<student>', 'exec'), scope), executed)
+    if not result['error']:
+        _pilot_bind.clear()
+        _pilot_bind.update(binds)
+        _attempt['source'] = source
+        _attempt['base'] |= executed
+        _attempt['executed'] |= executed
+    result['names'] = list(_pilot_bind)
+    result['timed'] = _pilot_timed()
     return json.dumps(result, ensure_ascii=False)
 
 def _mission_verdict(result):
@@ -4740,7 +4807,7 @@ function pilotJudge(result){
     if(!pilot.passed){
       pilot.passed=true;
       // Finishing a controller-building mission keeps that controller for the next missions.
-      if(!developerMode)keepButtons(pilot.source);
+      keepButtons(pilot.source);
       finishSchoolResult(true,'');
       if(lesson.open){lesson.won=true;lessonRender();}
       if(remote.on){
@@ -4757,7 +4824,7 @@ function pilotJudge(result){
 }
 function pilotKeys(){
   if(remote.on){remoteKeys();return;}
-  const names=pilot.names.slice(0,11);
+  const names=pilot.names.slice(0,12);
   const pad=make('div','pilotPad'),acts=make('div','pilotActs');
   for(const name of names){
     const timed=pilot.timed.includes(name),icon=pilotIcons[name];
@@ -4815,7 +4882,7 @@ async function pilotMake(){
     else{
       // New buttons mean a new attempt from the start line.
       resetMap();
-      result=pilotRun('_mission_define',source,JSON.stringify(schoolMission()),pilotModules(),saved);
+      result=pilotRun('_mission_define',source,JSON.stringify(kitSpec()),pilotModules(),saved);
       pilot.restart=pilot.passed=false;
     }
     pilot.practice=Boolean(result.practice);
@@ -4860,7 +4927,10 @@ async function pilotStep(name,id){
   const last=result.frames[result.frames.length-1];
   if(last)renderLabFrame(last);
   if(result.error){pilotNote('함수에서 멈췄어요. '+(friendlyError(result.error)||result.error));return;}
+  const shown=result.frames,arms=frame=>JSON.stringify([frame.arms,frame.elbows]);
+  result.gesture=shown.some(frame=>frame.bow>0)?'bow':shown.some(frame=>arms(frame)!==arms(before))?'wave':'';
   lessonPressed(name,null,before,last,result);
+  folkAnswer(result.gesture||(/[가-힣A-Za-z]/.test(result.output)?'say':''));
   if(result.clipped)pilotNote('버튼 한 번에 움직일 수 있는 시간이 넘어서 멈췄어요.');
   if(!free&&!lesson.trying)pilotJudge(result);
   else if(last&&last.readings.touch)pilotNote('앞이 막혀서 멈췄어요.');
@@ -4869,7 +4939,7 @@ async function pilotStep(name,id){
 function pilotStart(name){
   if(!pilot.names.includes(name)){pilotNote('아직 조종기에 없는 버튼이에요.');return;}
   if(running||pilot.making){pilotNote('로봇이 멈춘 다음에 눌러요.');return;}
-  if(remote.on&&talk.on)return;
+  if(remote.on&&(talk.on||kit.open))return;
   if(pilot.busy){
     // A new button takes over at once from the one being held, which carries on afterwards if it is still down.
     remote.next=name;
@@ -5092,15 +5162,15 @@ const lessonPlan={
    {label:'놓기',fn:'놓기',code:'def 놓기():\n    robot.grip("left", False)\n\ncontroller.bind("놓기", 놓기)',steps:[
     {kind:'join',upto:4,run:true,say:'마지막 버튼이야! 집은 물건을 내려놓아.\n이걸로 조종기 조립이 끝났어.',
       notes:[['False','‘아니야, 닫지 마!’라는 뜻이에요. 집게를 펴서 물건을 놓아요.'],['robot.grip','집을 때와 같은 명령이에요. True와 False만 달라요.']]}]}],
-  16:[{label:'천천히',fn:'천천히',keep:false,say:'정차선이 좁아서 살살 가는 버튼을 하나 더 달았어. 누르고 있는 동안만 천천히 움직여.',
+  16:[{label:'천천히',fn:'천천히',keep:false,stay:true,say:'정차선이 좁아서 살살 가는 버튼을 하나 더 달았어. 누르고 있는 동안만 천천히 움직여.',
     code:'def 천천히(시간):\n    robot.drive(90, 90, 1000 * 시간)\n\ncontroller.bind("천천히", 천천히)',
     notes:[['robot.drive','왼쪽 바퀴와 오른쪽 바퀴의 빠르기를 따로 정해요.'],['90, 90','두 바퀴가 같은 빠르기면 똑바로 가요.'],['1000 * 시간','모터는 시간을 1000분의 1초로 세요. 그래서 1000을 곱해요.']]}],
   17:[stationButton('접수','접수','접수하기','안내 데스크에 말을 거는 버튼을 달았어.')],
   18:[stationButton('입구 비움','입구 비움','입구비우기','입구를 비웠다고 알리는 버튼을 달았어.')],
-  19:[{label:'방향',fn:'방향말하기',keep:false,say:'내가 어느 쪽을 보는지 알려 주는 버튼을 달았어.',
+  19:[{label:'방향',fn:'방향말하기',keep:false,stay:true,say:'내가 어느 쪽을 보는지 알려 주는 버튼을 달았어.',
     code:'def 방향말하기():\n    print(robot.sensor.heading())\n\ncontroller.bind("방향", 방향말하기)',
     notes:[['robot.sensor.heading','방향 센서를 읽는 명령이에요. 각도를 숫자로 알려 줘요.'],['print','괄호 안의 값을 화면에 보여 줘요.']]}],
-  20:[{label:'곡선',fn:'곡선',keep:false,say:'부드럽게 휘어서 달리는 버튼을 달았어. 누르고 있는 동안 휘어서 가.',
+  20:[{label:'곡선',fn:'곡선',keep:false,stay:true,say:'부드럽게 휘어서 달리는 버튼을 달았어. 누르고 있는 동안 휘어서 가.',
     code:'def 곡선(시간):\n    robot.drive(460, 420, 1000 * 시간)\n    robot.stop()\n\ncontroller.bind("곡선", 곡선)',
     notes:[['460, 420','왼쪽 바퀴가 조금 더 빨라서 오른쪽으로 살짝 휘어요.'],['robot.stop','바퀴를 멈추는 명령이에요.']]}],
   22:[stationButton('반납 접수','반납 접수','반납접수','반납기에 말을 거는 버튼을 달았어.')],
@@ -5144,7 +5214,8 @@ function readButtons(source){
 function myControllerCode(){
   const current=schoolMission();
   if(!current||missionLevel(current)!==2)return '';
-  const made=loadSetting(myControllerKey,null);
+  if(current.id>=16)return kitSaved();
+  const made=loadSetting(kitKey(),null);
   const saved=typeof made==='string'?readButtons(made):new Map();
   const {boxes=[],cart=null}=current.startState;
   const useful=label=>coreButtons.includes(label)||(/집기|놓기/.test(label)&&boxes.length>0)||(/카트/.test(label)&&Boolean(cart));
@@ -5157,10 +5228,10 @@ function myControllerCode(){
   return parts.join('\n\n');
 }
 function keepButtons(source){
-  const made=loadSetting(myControllerKey,null);
+  const made=loadSetting(kitKey(),null);
   const all=typeof made==='string'?readButtons(made):new Map();
   for(const [label,code] of readButtons(source))all.set(label,code);
-  saveSetting(myControllerKey,[...all.values()].join('\n\n'));
+  saveSetting(kitKey(),[...all.values()].join('\n\n'));
 }
 
 // ------------------------------------------------------------- people with things to do
@@ -5310,7 +5381,7 @@ function folkStep(now){
       const gx=goal[0]-person.x,gy=goal[1]-person.y,gap=Math.hypot(gx,gy);
       const towardRobot=!leading&&near&&gap>1&&(gx*-dx+gy*-dy)/(gap*far)>.25;
       const speaking=Boolean(talk.on)&&talk.who===person.who,blocked=speaking||towardRobot;
-      if(speaking||near&&(blocked||gap<12||person.wave>0))face=[rx,ry];
+      if(speaking||person.wave>0||near&&(blocked||gap<12))face=[rx,ry];
       if(gap<12){
         person.wait-=dt;
         if(person.path&&person.wait<=0){
@@ -5549,6 +5620,22 @@ function talkShow(who,text){
 $('talk').onclick=()=>{if($('talkPicks').hidden)talkNext();};
 $('talkNext').onclick=event=>{event.stopPropagation();talkNext();};
 $('talkSkip').onclick=event=>{event.stopPropagation();talkClose();};
+// Whoever is nearest answers a greeting: hello, a wave or a bow.
+const folkAnswers={
+  say:{adult:['네, 로봇 씨! 반가워요.','안녕하세요! 오늘도 바쁘네요.'],kid:['안녕, 로봇아!','어, 나한테 인사한 거야? 안녕!']},
+  wave:{adult:['어머, 손도 흔들 줄 아네요?','저도 흔들어 드릴게요. 안녕하세요!'],kid:['나도! 안녕!','우아, 손 흔드는 거 봐!']},
+  bow:{adult:['로봇 씨, 정말 예의 바르네요!','저도 꾸벅. 안녕하세요!'],kid:['나한테 꾸벅했어? 나도 꾸벅!','하하, 되게 공손하다!']}
+};
+function folkAnswer(kind){
+  if(!kind||!remote.on||talk.on||remote.won)return;
+  const [rx,ry]=robotSpot(),far=person=>Math.hypot(person.x-rx,person.y-ry);
+  const person=[...schoolPeople].sort((a,b)=>far(a)-far(b))[0];
+  if(!person||far(person)>1300)return;
+  const lines=folkAnswers[kind][/adult/.test(schoolFolk[person.who].body)?'adult':'kid'];
+  person.wave=1.8;person.met=true;
+  folkSay(person.who,lines[folkAnswer.turn++%lines.length]);
+}
+folkAnswer.turn=0;
 // One line from someone the robot meets on the way. It does not stop the driving.
 function folkSay(who,text){
   if(!remote.on)return;
@@ -5825,9 +5912,9 @@ function remoteOpen(){
   if(!remotePlace()||homeOpen)return;
   const items=lessonPlan[schoolMission().id]??[];
   // The new buttons are written into the editor, so '코드로 하기' shows the very same program.
-  const made=readButtons($('code').value);
+  const made=readButtons($('code').value),kept=kitMade();
   let added=false;
-  for(const item of items)if(!made.has(item.label)){made.set(item.label,item.code);added=true;}
+  for(const item of items)if(!made.has(item.label)){made.set(item.label,kept.get(item.label)??item.code);added=true;}
   if(added){$('code').value=[...made.values()].join('\n\n')+'\n';updateNums();invalidate();}
   remote.on=true;remote.won=false;remote.next=remote.resume=null;remote.drag={};
   document.body.classList.add('remoteOn');
@@ -5845,6 +5932,7 @@ function remoteClose(){
   if(!remote.on)return;
   talkClose(false);
   $('folkSay').hidden=true;
+  kitClose();
   if(pilot.busy)pilotHalt();
   remote.on=false;remote.next=remote.resume=null;
   document.body.classList.remove('remoteOn');
@@ -5855,18 +5943,217 @@ function remoteClose(){
   labCameraDirty=true;
 }
 $('remoteHint').onclick=()=>remoteSay(schoolMission().hint,'neutral');
-$('remoteCodes').onclick=()=>{
-  if(!$('remoteCard').hidden){$('remoteCard').hidden=true;return;}
-  const notes=new Map(Object.values(lessonPlan).flat().map(item=>[item.label,item.notes??item.steps.flatMap(step=>step.notes??[])]));
-  const all=new Map([...readButtons(pilotSaved()),...readButtons($('code').value)]);
-  remoteCard([...all].map(([label,code])=>({label,code,notes:(notes.get(label)??[]).filter(([piece])=>code.includes(piece)).slice(0,3)})),'닫기','조종기에 든 코드');
-};
+$('remoteEdit').onclick=()=>{if(kit.open)kitClose();else kitOpen();};
 $('remoteMap').onclick=openSchoolChooser;
 $('remoteHome').onclick=()=>$('homeNav').click();
 $('remoteCode').onclick=()=>{remoteClose();pilotExit();$('code').focus({preventScroll:true});};
 $('remoteNext').onclick=()=>{if(!pilot.busy)startChosenStage(mission+1);};
 // The window can change size without a resize event, e.g. when a long hint takes a second line.
 new ResizeObserver(()=>{if(remote.on){remote.size='';remoteFit();}}).observe(view);
+
+// ------------------------------------------------------------- editing the controller (16~28)
+// Every button ever made stays in the box. Eight of them fit on the controller besides the sticks.
+// Saving swaps the button code under a running drive: the robot and what it carried stay where they are.
+const kit={open:false,box:[],pick:'',draft:null,raw:false,note:''};
+const kitSlotsKey='schoolBot.mySlots.v1';
+const kitKey=()=>myControllerKey+(developerMode?'.dev':'');
+const kitApi=['move','turn','drive','stop','wait','grip','attach','detach','interact','head','arm','elbow','face','bow','sensor.heading','sensor.distance'];
+const greetings=[
+  {label:'인사',stay:true,code:'def 인사하기():\n    print("안녕!")\n\ncontroller.bind("인사", 인사하기)',
+    notes:[['print','따옴표 안에 적은 글자를 말해요. 글자를 바꾸면 인사말도 바뀌어요.']]},
+  {label:'손 흔들기',code:'def 손흔들기():\n    robot.arm("right", 90)\n    robot.elbow("right", 70)\n    robot.elbow("right", 20)\n    robot.elbow("right", 70)\n    robot.elbow("right", 0)\n    robot.arm("right", 0)\n\ncontroller.bind("손 흔들기", 손흔들기)',
+    notes:[['robot.arm','팔을 올리고 내려요. 0이면 원래 자리예요.'],['"right"','오른팔이에요. left로 바꾸면 왼팔을 써요.'],['robot.elbow','팔꿈치를 굽혔다 펴요. 여러 번 하면 손을 흔드는 것처럼 보여요.']]},
+  {label:'고개 숙이기',code:'def 고개숙이기():\n    robot.bow(30)\n    print("안녕하세요.")\n    robot.wait(400)\n    robot.bow(0)\n\ncontroller.bind("고개 숙이기", 고개숙이기)',
+    notes:[['robot.bow','고개를 숙여요. 0이면 다시 들어요.'],['robot.wait','잠깐 기다려요. 1000이 1초예요.']]}
+];
+// What a number in the code means, and how far its slider goes.
+const kitTunes={
+  move:[['빠르기','누르고 있을 때 1초에 가는 거리(mm)',50,500,25]],moveOnce:[['거리','한 번에 가는 거리(mm)',25,1000,25]],
+  turn:[['도는 각도','한 번 누르면 도는 각도',5,180,5]],
+  drive:[['왼쪽 바퀴','왼쪽 바퀴 빠르기',30,720,10],['오른쪽 바퀴','오른쪽 바퀴 빠르기',30,720,10]],
+  arm:[['팔 높이','팔을 올리는 각도',-70,90,10]],elbow:[['팔꿈치','팔꿈치를 굽히는 각도',-90,90,10]],
+  bow:[['숙이는 각도','고개를 숙이는 각도',0,45,5]],wait:[['기다리기','기다리는 시간(1000이 1초)',100,3000,100]]
+};
+const kitPlan=()=>Object.entries(lessonPlan).flatMap(([id,items])=>items.map(item=>({...item,id:Number(id),notes:item.notes??item.steps.flatMap(step=>step.notes??[])})));
+const kitMade=()=>{const made=loadSetting(kitKey(),null);return typeof made==='string'?readButtons(made):new Map();};
+const kitSlots=()=>loadSetting(kitSlotsKey+(developerMode?'.dev':''),{});
+const kitSpec=()=>{const m=schoolMission();return missionLevel(m)===2&&m.id>=16?{...m,allowedApi:[...new Set([...m.allowedApi,...kitApi])]}:m;};
+// All buttons in the box, and which of them are on the controller in this mission.
+function kitBox(slots=kitSlots()){
+  const current=schoolMission(),made=kitMade(),here=readButtons($('code').value),{boxes=[],cart=null}=current.startState;
+  const known=[...kitPlan(),...greetings.map(item=>({...item,id:0}))],box=[];
+  const useful=label=>/^둘다/.test(label)?boxes.length>1:/집기|놓기/.test(label)?boxes.length>0:/카트/.test(label)&&Boolean(cart);
+  for(const item of known){
+    if(item.id>current.id&&!made.has(item.label))continue;
+    const core=coreButtons.includes(item.label);
+    box.push({label:item.label,code:here.get(item.label)??made.get(item.label)??item.code,plain:item.code,notes:item.notes,core,stay:item.stay,
+      must:core||here.has(item.label)||item.id===current.id||useful(item.label)});
+  }
+  for(const [label,code] of [...made,...here])if(!box.some(item=>item.label===label))box.push({label,code,notes:[],own:true,must:here.has(label)});
+  let room=remoteSlots.length-box.filter(item=>item.must&&!item.core).length;
+  for(const item of box)item.on=item.must;
+  for(const wish of [item=>slots[item.label]===true,item=>slots[item.label]===undefined&&item.stay])
+    for(const item of box)if(!item.on&&room>0&&wish(item)){item.on=true;room--;}
+  return box;
+}
+function kitSaved(){
+  const here=readButtons($('code').value);
+  return kitBox().filter(item=>item.on&&!here.has(item.label)).map(item=>item.code).join('\n\n');
+}
+const kitBody=code=>code.split(/\n+controller\s*\./)[0].trimEnd();
+const kitJoin=(body,label)=>`${body.trimEnd()}\n\ncontroller.bind("${label}", ${body.match(/^def\s+([^\s(]+)/)?.[1]??''})`;
+// Finds the numbers and the spoken words in a button's code.
+function kitParts(code){
+  const parts=[];let at=0;
+  for(const line of kitBody(code).split('\n')){
+    const call=line.match(/^\s+(?:robot\.)?([a-z]+)\((.*)\)\s*(?:#.*)?$/);
+    if(call){
+      const inside=line.indexOf('(')+1;
+      if(call[1]==='print'){
+        const text=call[2].match(/^(["'])(.*)\1$/);
+        if(text)parts.push({text:true,from:at+inside+1,to:at+inside+1+text[2].length,value:text[2]});
+      }else{
+        const tunes=kitTunes[call[1]==='move'&&!/시간/.test(call[2])?'moveOnce':call[1]]??[];
+        const numbers=[...call[2].matchAll(/(?<![\w.가-힣"'])-?\d+(?:\.\d+)?(?![\w.])/g)];
+        tunes.forEach((tune,i)=>{const n=numbers[i];if(n)parts.push({tune,from:at+inside+n.index,to:at+inside+n.index+n[0].length,value:Number(n[0]),signed:tune[2]<0});});
+      }
+    }
+    at+=line.length+1;
+  }
+  return parts;
+}
+const kitNow=()=>kit.box.find(item=>item.label===kit.pick);
+const kitCount=()=>kit.box.filter(item=>item.on&&!item.core).length;
+function kitOpen(){
+  if(!remote.on||talk.on)return;
+  if(pilot.busy)pilotHalt();
+  if(pilot.making)return;
+  kit.box=kitBox();kit.open=true;kit.raw=false;kit.note='';
+  if(!kitNow())kit.pick=kit.box[0].label;
+  $('remoteCard').hidden=true;$('folkSay').hidden=true;$('kit').hidden=false;
+  kitRender();
+}
+function kitClose(){kit.open=false;$('kit').hidden=true;}
+function kitList(){
+  const list=make('div','kitList');
+  const row=item=>{
+    const line=make('div','kitRow'+(item.label===kit.pick?' picked':''));
+    const pick=make('button','kitPick',item.label);pick.type='button';pick.setAttribute('aria-pressed',item.label===kit.pick);
+    pick.onclick=()=>{kit.pick=item.label;kit.raw=false;kit.note='';kitRender();};
+    line.append(pick);
+    if(item.core)line.append(make('span','kitFixed','스틱'));
+    else if(item.must)line.append(make('span','kitFixed','꼭 필요'));
+    else{
+      const put=make('button','kitPut',item.on?'켜짐':'꺼짐');put.type='button';put.setAttribute('role','switch');put.setAttribute('aria-checked',item.on);put.setAttribute('aria-label',item.label+' 버튼을 조종기에 달기');
+      put.onclick=()=>{
+        if(!item.on&&kitCount()>=remoteSlots.length)kit.note='조종기에 빈자리가 없어요. 다른 버튼을 하나 꺼 주세요.';
+        else{item.on=!item.on;item.chosen=true;kit.note='';}
+        kitRender();
+      };
+      line.append(put);
+    }
+    return line;
+  };
+  const fresh=make('button','secondary kitNew','새 버튼 만들기');fresh.type='button';
+  fresh.onclick=()=>{
+    let n=1;while(kit.box.some(item=>item.label==='버튼'+n||item.code.includes('def 내동작'+n+'(')))n++;
+    const label='버튼'+n;
+    kit.box.push({label,code:kitJoin(`def 내동작${n}():\n    print("안녕!")`,label),notes:[],own:true,must:false,chosen:true,on:kitCount()<remoteSlots.length});
+    kit.pick=label;kit.raw=true;kit.note='';kitRender();
+  };
+  list.append(...kit.box.filter(item=>item.core).map(row),make('p','kitRoom',`조종기 자리 ${kitCount()} / ${remoteSlots.length}`),...kit.box.filter(item=>!item.core).map(row),fresh);
+  return list;
+}
+function kitDetail(){
+  const item=kitNow(),box=make('div','kitDetail'),sheet=make('div');
+  const draw=()=>sheet.replaceChildren(...codeNotes(item.code,99,notes()));
+  // Only what helps with editing: the commands and their values.
+  const notes=()=>(item.notes??[]).filter(([piece,text])=>/^(robot|print|-?\d|\* |"(left|right)|True|False)/.test(piece)&&item.code.includes(piece)&&(!text.includes('250')||item.code.includes('250'))).slice(0,4);
+  const change=code=>{item.code=code;item.changed=true;kit.note='';$('kitNote').textContent='';};
+  const swap=(i,value)=>{const part=kitParts(item.code)[i];change(item.code.slice(0,part.from)+value+item.code.slice(part.to));draw();};
+  if(item.own&&!item.must){
+    const name=make('input');name.maxLength=6;name.value=item.label;name.id='kitName';
+    name.onchange=()=>{
+      const label=name.value.replace(/["'\\]/g,'').trim().slice(0,6);
+      if(!label||kit.box.some(other=>other!==item&&other.label===label)){kit.note=label?'같은 이름의 버튼이 있어요.':'버튼 이름을 적어 주세요.';kitRender();return;}
+      item.was??=item.label;item.label=kit.pick=label;change(kitJoin(kitBody(item.code),label));kitRender();
+    };
+    const label=make('label','kitText','버튼 이름');label.append(name);box.append(label);
+  }else box.append(make('h3','',item.label));
+  if(kit.raw){
+    const area=make('textarea');area.id='kitCode';area.value=kitBody(item.code);area.spellcheck=false;area.rows=Math.max(6,area.value.split('\n').length+1);area.setAttribute('aria-label','버튼 코드');
+    area.oninput=()=>change(kitJoin(area.value.replace(/\r|\t/g,m=>m==='\t'?'    ':''),item.label));
+    area.onkeydown=event=>{if(event.key==='Tab'&&!event.shiftKey){event.preventDefault();area.setRangeText('    ',area.selectionStart,area.selectionEnd,'end');area.oninput();}};
+    box.append(area,make('p','kitHelp','쓸 수 있는 명령: print("말")  robot.move(거리)  robot.turn(각도)  robot.wait(시간)  robot.arm("right", 각도)  robot.elbow("right", 각도)  robot.bow(각도)'));
+  }else{
+    draw();
+    const tunes=make('div','kitTunes');
+    kitParts(item.code).forEach((part,i)=>{
+      if(part.value===0)return;   // back to rest: nothing to tune
+      const label=make('label',part.text?'kitText':'kitTune');
+      if(part.text){
+        const input=make('input');input.maxLength=30;input.value=part.value;
+        input.oninput=()=>{const clean=input.value.replace(/["'\\]/g,'');if(clean!==input.value)input.value=clean;swap(i,clean);};
+        label.append(make('span','','할 말'),input);
+      }else{
+        const [title,about,low,high,step]=part.tune,sign=!part.signed&&part.value<0?-1:1;
+        const input=make('input'),value=make('b','',String(Math.abs(part.value)*(part.signed?Math.sign(part.value):1)));
+        Object.assign(input,{type:'range',min:low,max:high,step});input.value=part.value*sign;input.setAttribute('aria-label',about);
+        input.oninput=()=>{value.textContent=input.value;swap(i,Number(input.value)*sign);};
+        label.append(make('span','',title),input,value,make('small','',about));
+      }
+      tunes.append(label);
+    });
+    if(tunes.children.length)box.append(tunes);
+    box.append(sheet);
+  }
+  const tools=make('div','kitTools');
+  const tool=(text,act)=>{const b=make('button','secondary',text);b.type='button';b.onclick=()=>{act();kitRender();};tools.append(b);};
+  tool(kit.raw?'막대로 고치기':'코드 직접 고치기',()=>{kit.raw=!kit.raw;});
+  if(item.plain&&item.plain!==item.code)tool('처음 값으로',()=>{item.code=item.plain;item.changed=true;kit.note='';});
+  if(item.own&&!item.must)tool('버튼 지우기',()=>{kit.box=kit.box.filter(other=>other!==item);(kit.gone??=[]).push(item.was??item.label);kit.pick=kit.box[0].label;kit.raw=false;});
+  box.append(tools);
+  return box;
+}
+function kitRender(){
+  const top=document.querySelector('.kitList')?.scrollTop??0;
+  const foot=make('div','kitFoot'),note=make('p','',kit.note),cancel=make('button','secondary','취소'),save=make('button','primary','저장하고 조종하기');
+  note.id='kitNote';note.setAttribute('role','status');save.id='kitSave';cancel.type=save.type='button';
+  cancel.onclick=()=>{kit.gone=[];kitClose();};save.onclick=kitSave;
+  foot.append(note,cancel,save);
+  const list=kitList();
+  $('kit').replaceChildren(list,kitDetail(),foot);
+  list.scrollTop=top;
+}
+function kitSave(){
+  for(const item of kit.box)if(item.changed){
+    const lines=item.code.split('\n'),plain=pilotButtonsOnly(item.code)&&readButtons(item.code).size===1;
+    const check=plain?pilotRun('_pilot_check',item.code):{error:lines[0].match(lessonDefLine)?'둘째 줄부터는 앞에 빈칸 네 개를 넣어 주세요.':'첫 줄은 def 이름(): 으로 시작해야 해요.',line:0};
+    if(check.error){
+      kit.pick=item.label;kit.raw=true;kit.note=(check.line?check.line+'번째 줄: ':'')+(plain?friendlyError(check.error)||check.error:check.error);
+      kitRender();return;
+    }
+  }
+  const made=kitMade(),slots=kitSlots(),here=readButtons($('code').value);
+  for(const label of kit.gone??[]){made.delete(label);delete slots[label];}
+  for(const item of kit.box){
+    if(item.was){made.delete(item.was);delete slots[item.was];}
+    if(item.changed||item.own)made.set(item.label,item.code);
+    if(item.changed&&here.has(item.label))here.set(item.label,item.code);
+    if(item.chosen)slots[item.label]=item.on;
+  }
+  kit.gone=[];
+  saveSetting(kitKey(),[...made.values()].join('\n\n'));
+  saveSetting(kitSlotsKey+(developerMode?'.dev':''),slots);
+  const code=[...here.values()].join('\n\n')+'\n';
+  if(code!==$('code').value){$('code').value=code;updateNums();invalidate();}
+  const result=pilotRun('_mission_rebind',$('code').value,pilotSaved());
+  if(result.error){kit.note=friendlyError(result.error)||result.error;kitRender();return;}
+  pilot.names=result.names;pilot.timed=result.timed;pilot.source=$('code').value;
+  kitClose();remoteKeys();
+  remoteSay('조종기를 바꿨어! 이어서 가 보자.','happy');
+  clearTimeout(kit.timer);kit.timer=setTimeout(()=>{if(remote.on&&!kit.open&&$('remoteSay').textContent.startsWith('조종기를 바꿨어'))remoteStatus();},3500);
+}
 
 // ---- lesson screen
 const lesson={open:false,plan:[],at:0,step:0,driving:false,presses:[],ready:false,trying:false,won:false,live:null};
@@ -6054,8 +6341,8 @@ function lessonPressed(name,seconds,before,after,result){
   const said=(readButtons([pilotSaved(),$('code').value].join('\n\n')).get(name)??'').match(/interact\(\s*["'](.+?)["']/);
   const heard=said&&(after??before)?.campus?.interactions?.includes(said[1]);
   const motion=describeMotion(before,after??before,result.output)||(said?heard?`“${said[1]}” 전했어요`:'아직 멀어서 들리지 않아요':'');
-  const timed=seconds!==null;
-  showReadout((timed?`${seconds.toFixed(1)}초 → `:'')+(motion||'움직이지 않았어요'));
+  const timed=seconds!==null,acted={bow:'고개를 숙였어요',wave:'손을 흔들었어요'}[result.gesture];
+  showReadout((timed?`${seconds.toFixed(1)}초 → `:'')+([acted,motion].filter(Boolean).join(', ')||'움직이지 않았어요'));
   if(!lesson.open)return;
   if(lesson.trying){
     lessonCount(seconds,motion);

@@ -80,6 +80,26 @@ for(const [id,steps] of demo){
   const watch=async ms=>{const from=eye();let most=0;const end=performance.now()+ms;while(performance.now()<end){await new Promise(requestAnimationFrame);most=Math.max(most,...eye().map((v,i)=>Math.abs(v-from[i])));}return +most.toFixed(4);};
   pilotHalt();await new Promise(r=>setTimeout(r,800));o.push(await watch(2500));playGesture('cheer',900);o.push(await watch(900));return o;});
  const ok=drift.every(v=>v<.0005);if(!ok)failed++;console.log('stands still',ok?'ok':'FAIL',drift.join());}
+// Editing the controller in the middle of a mission keeps the robot and its load, and the change lasts.
+{await p.evaluate(()=>enterMission(24));await p.waitForFunction(()=>remote.on&&!pilot.making&&pilot.names.length,{timeout:60000});
+ const edit=await p.evaluate(async()=>{
+  talkClose();$('remoteCard').hidden=true;const play=playLabFrame,glide=remoteGlide;playLabFrame=async f=>{renderLabFrame(f)};
+  await pilotGo('집기');await pilotGo('왼쪽');
+  const at=()=>JSON.stringify([labFrame.x,labFrame.y,labFrame.heading,labFrame.held,labFrame.boxes]),before=at();
+  const pick=name=>[...document.querySelectorAll('.kitPick')].find(b=>b.textContent===name).click();
+  $('remoteEdit').click();pick('앞');const r=document.querySelector('.kitTune input');r.value=500;r.dispatchEvent(new Event('input'));
+  pick('인사');const w=document.querySelector('.kitText input');w.value='비켜 주세요';w.dispatchEvent(new Event('input'));
+  $('kitSave').click();const same=at()===before&&!kit.open,y=labFrame.y;
+  let left=3;remoteGlide=async(a,f)=>{renderLabFrame(f);if(--left<=0)pilot.held=null;};await pilotHold('앞');
+  const far=Math.round(y-labFrame.y);await pilotGo('인사');const said=$('pilotReadout').textContent;
+  // A mistake is shown and changes nothing on the controller.
+  $('remoteEdit').click();document.querySelector('.kitNew').click();const c=$('kitCode');c.value='def 내동작1():\n    print("짠"';c.dispatchEvent(new Event('input'));$('kitSave').click();
+  const caught=kit.open&&Boolean($('kitNote').textContent);kitClose();playLabFrame=play;remoteGlide=glide;
+  return {same,far,said,caught,fits:remoteActs().length};});
+ await p.evaluate(()=>enterMission(25));await p.waitForFunction(()=>remote.on&&!pilot.making&&pilot.names.length,{timeout:60000});
+ const kept=await p.evaluate(()=>{talkClose();const b=readButtons(pilotSaved());return b.get('앞').includes('500')&&b.get('인사').includes('비켜')&&b.has('천천히')&&b.has('곡선');});
+ const ok=edit.same&&edit.far===150&&edit.said.includes('비켜 주세요')&&edit.caught&&edit.fits===8&&kept;if(!ok)failed++;console.log('controller editing',ok?'ok':'FAIL',JSON.stringify({...edit,kept}));
+ await p.evaluate(()=>{for(const key of Object.keys(localStorage))if(/myController|mySlots/.test(key))localStorage.removeItem(key);});}
 // People stay on open floor along their whole route, and everyone who talks is in that mission.
 for(let i=15;i<28;i++){await p.evaluate(i=>enterMission(i),i);await wait(300);
 const bad=await p.evaluate(()=>{const id=schoolMission().id,bad=[];
