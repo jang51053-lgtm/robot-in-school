@@ -74,6 +74,12 @@ for(const [id,steps] of demo){
   const turn=Math.round(performance.now()-t);await wait(800);const on=pilot.held==='뒤'||$('pilotNote').textContent;pilotRelease('뒤');await wait(400);
   renderer.render=main;cameraRenderer.render=eye;return {go,held,turn,on,idle:!pilot.busy};});
  const ok=feel.go<200&&feel.held&&feel.turn<400&&feel.on===true&&feel.idle;if(!ok)failed++;console.log('moves at once',ok?'ok':'FAIL',JSON.stringify(feel));}
+// Nothing sways on its own while a controller is out: the view stays put until a button is pressed.
+{const drift=await p.evaluate(async()=>{const o=[];
+  const eye=()=>{labRobot.updateMatrixWorld(true);return [...cameraAnchor.matrixWorld.elements,...Object.values(labArms).map(a=>a.arm.rotation.x)];};
+  const watch=async ms=>{const from=eye();let most=0;const end=performance.now()+ms;while(performance.now()<end){await new Promise(requestAnimationFrame);most=Math.max(most,...eye().map((v,i)=>Math.abs(v-from[i])));}return +most.toFixed(4);};
+  pilotHalt();await new Promise(r=>setTimeout(r,800));o.push(await watch(2500));playGesture('cheer',900);o.push(await watch(900));return o;});
+ const ok=drift.every(v=>v<.0005);if(!ok)failed++;console.log('stands still',ok?'ok':'FAIL',drift.join());}
 // People stay on open floor along their whole route, and everyone who talks is in that mission.
 for(let i=15;i<28;i++){await p.evaluate(i=>enterMission(i),i);await wait(300);
 const bad=await p.evaluate(()=>{const id=schoolMission().id,bad=[];

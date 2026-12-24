@@ -4096,11 +4096,15 @@ function updateRobotMotion(now){
   motion.lean+=(clampTo(-push*.0045,.075)-motion.lean)*Math.min(1,step*9);
   motion.roll+=(clampTo(motion.turn*.022,.055)-motion.roll)*Math.min(1,step*9);
   motion.swing+=(driving-motion.swing)*Math.min(1,step*7);
-  const settled=motion.speed<.25&&Math.abs(motion.turn)<.25;
+  // With a controller in hand the robot moves only when it is told to: the child looks through its eye,
+  // so looking around, breathing or leaning would feel like a fault.
+  const still=pilot.on;
+  if(still)motion.lean=motion.roll=motion.swing=motion.sway=0;
+  const settled=!still&&motion.speed<.25&&Math.abs(motion.turn)<.25;
   motion.sway+=((settled?Math.sin(now/2300)*.16+Math.sin(now/5300)*.07:0)-motion.sway)*Math.min(1,step*3.4);
-  const gesture=gestureShape(now);
+  const gesture=still?null:gestureShape(now);
   const breathe=settled?Math.sin(now/1050)*.011:0;
-  const rumble=Math.sin(now/82)*.005*driving;
+  const rumble=still?0:Math.sin(now/82)*.005*driving;
   labRobot.position.y=breathe+rumble+(gesture?.hop??0);
   labRobot.rotation.x=motion.lean;
   labRobot.rotation.z=motion.roll;
